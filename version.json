@@ -1,6 +1,6 @@
 {
-    "versionName":  "1.0.4",
-    "buildCode":  4,
+    "versionName":  "1.0.5",
+    "buildCode":  5,
     "minApkCode":  1,
     "note":  "优化与更新",
     "files":  {
@@ -89,64 +89,64 @@
                                                  "size":  32136
                                              },
                   "css/game.css":  {
-                                       "sha256":  "77b1c457f88eddeaf53503215cc00b8085ca84dfaa3dd1de12453f3b641ad8f6",
-                                       "size":  11673
+                                       "sha256":  "fdb74c41da82e91a95209d79886be6dbf59b7d9bea0a7d5a7be13e1c881e5df2",
+                                       "size":  11225
                                    },
                   "css/title.css":  {
-                                        "sha256":  "dee82129b6d576a1100456a3b3482c84f7728136aedb93a54c2e5924737a4504",
-                                        "size":  8701
+                                        "sha256":  "1e1b5de543d7da35ce5588a2bc50d0ee7f19d2fe56866cc1dd8011971360ef28",
+                                        "size":  8391
                                     },
                   "index.html":  {
-                                     "sha256":  "12e0c4c0b089e9ae624bd70fd55ac37cf977255a21f2665114e804fc2f916b27",
-                                     "size":  17185
+                                     "sha256":  "9854667862457e0981f3b8b69597f108bd5688c938e351ffa2a1931b36afc954",
+                                     "size":  16837
                                  },
                   "js/bg.js":  {
-                                   "sha256":  "9475e367c5a35d440e70ed7e8e124bbd87767eac859842aebd6e5ae5e1172a67",
-                                   "size":  2432
+                                   "sha256":  "abc876bed33940e2417559000faf9a02da60f1ce4f35a29164d4a0465e12ae76",
+                                   "size":  2370
                                },
                   "js/bgm-engine.js":  {
-                                           "sha256":  "1f99704810b3af2f184a19f57d3bc7cdf1c37ed249b9e32c54fc6eae5185a768",
-                                           "size":  18085
+                                           "sha256":  "7eca4039ea05e548b78a01526e9267892ce5335a574f474b29b3a872dd12f354",
+                                           "size":  17566
                                        },
                   "js/bgm-tracks.js":  {
-                                           "sha256":  "f91709cf15a00fc45b0a62e78d2d2d40318986a0569ed24f3ce50d3c9f004f51",
-                                           "size":  21806
+                                           "sha256":  "896ee18c677c0966f49a63a7058c20df4d10991858f6638501115c03ed411f05",
+                                           "size":  21368
                                        },
                   "js/board.js":  {
-                                      "sha256":  "f367b04ed9d694a7489eaf780f517ff3001a3a8804dcc812f6902a40aa910274",
-                                      "size":  13999
+                                      "sha256":  "f393dd1ea2fc286ddda6851d868c46aafca769c8adcecfa3b7ac6cd8363fbddf",
+                                      "size":  13622
                                   },
                   "js/config.js":  {
-                                       "sha256":  "79d0b4e1826a57d1e8c559ce8f5854569267c1442ed8670ad304c8571550b8e9",
-                                       "size":  5318
+                                       "sha256":  "9690bef7e35f0602fcfd9b74d5d356b0ed671ce78ba36146310fd9638aac6aac",
+                                       "size":  5173
                                    },
                   "js/debug.js":  {
-                                      "sha256":  "c9494b870d8dbf4bd3328330cc6201169e24de2c68e415aa406800ca2f4bc3a8",
-                                      "size":  3814
+                                      "sha256":  "d58b7513520350495e771ef59896bdf5e5e05ed325ba843f88a9933f221b2de1",
+                                      "size":  3687
                                   },
                   "js/game.js":  {
-                                     "sha256":  "1a3b519af0c1e43dc677497f9b63aedb5b6667e01f15cabf0ca1f744f8ba709b",
-                                     "size":  29196
+                                     "sha256":  "41ba8ac4c0debb562ddd5d21912c4f05d95a02f5da4461aab1856d45a6255497",
+                                     "size":  28318
                                  },
                   "js/input.js":  {
-                                      "sha256":  "f08e5b55001f522b15d25f4b6bf51fe2ee33311e031e625183841b03f85963ec",
-                                      "size":  6881
+                                      "sha256":  "7f53ca01745df012f3e8a15e198dedb9b74cb9357e6b808168298e741e0e778d",
+                                      "size":  6678
                                   },
                   "js/main.js":  {
-                                     "sha256":  "f24b30d27fadba73ef4f58e85468f49366162d2ec8e08d710f10ee23bcf515be",
-                                     "size":  2186
+                                     "sha256":  "7afd356e9a13ed7308c5d819065760da889c0403f6985d39beb0ec7d059cbc85",
+                                     "size":  2123
                                  },
                   "js/render.js":  {
-                                       "sha256":  "ffe5e6ddb7ffad4eee6ac369d80d2a27dd02a8df9a3dfb1e31e454a07d3eda38",
-                                       "size":  26760
+                                       "sha256":  "cc2d865056980c476579a4c336e8e705c995e99dacc7c59f078b8a2cd19924ac",
+                                       "size":  26047
                                    },
                   "js/sfx.js":  {
-                                    "sha256":  "1c785298bf47c8949ded5a0859106d64158c902c1a0a75242214b863c3c61c48",
-                                    "size":  6253
+                                    "sha256":  "1902bd57956cdbe5c4355a1ebf1d80f3ad5641379d13f3a1318cbf7b39925dc5",
+                                    "size":  6106
                                 },
                   "js/title.js":  {
-                                      "sha256":  "40e0349e14eab09c119604a4e37e9e7959adfb54d79166ce740dd75d92799be3",
-                                      "size":  12956
+                                      "sha256":  "0b031ba801e3b8d8d48bbfd72e5223e505e9e9cd08301b5e1f5a71feb340c032",
+                                      "size":  12625
                                   }
               }
 }
