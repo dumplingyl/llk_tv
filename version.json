@@ -1,6 +1,6 @@
 {
-    "versionName":  "1.0.12",
-    "buildCode":  12,
+    "versionName":  "1.0.13",
+    "buildCode":  13,
     "minApkCode":  1,
     "note":  "优化与更新",
     "files":  {
@@ -129,16 +129,16 @@
                                      "size":  31940
                                  },
                   "js/input.js":  {
-                                      "sha256":  "9673b8ec65854bb4271915422ef462e4a2649426582e69451fde6d849b92d869",
-                                      "size":  24929
+                                      "sha256":  "35166044b3a4f9fc6de1773226015f1909f356aba9a9bef6dbb4678d0976820d",
+                                      "size":  24546
                                   },
                   "js/main.js":  {
                                      "sha256":  "7afd356e9a13ed7308c5d819065760da889c0403f6985d39beb0ec7d059cbc85",
                                      "size":  2123
                                  },
                   "js/render.js":  {
-                                       "sha256":  "c20acde33564f3d7031381a15849efb4e5604126c7ef8672437e0ba719cd9b5d",
-                                       "size":  30945
+                                       "sha256":  "c5a0c243688f4fb8d25ad9bad6eefb053a2016cacde13be153362409b5b0a70c",
+                                       "size":  31062
                                    },
                   "js/sfx.js":  {
                                     "sha256":  "1902bd57956cdbe5c4355a1ebf1d80f3ad5641379d13f3a1318cbf7b39925dc5",

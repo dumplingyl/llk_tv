@@ -677,9 +677,10 @@ function renderFxLayer(dtStep, now) {
     }
   }
 
-  const hasH1 = !activeShiftTiles && hoverTile.r >= 1 && hoverTile.r <= rows && hoverTile.c >= 1 && hoverTile.c <= cols &&
+  const hasH1 = !activeShiftTiles && !activeSkillAnim &&
+                hoverTile.r >= 1 && hoverTile.r <= rows && hoverTile.c >= 1 && hoverTile.c <= cols &&
                 grid[hoverTile.r] && grid[hoverTile.r][hoverTile.c] > 0 && specialGrid[hoverTile.r][hoverTile.c] !== 3;
-  const hasH2 = !activeShiftTiles && remoteActive && remoteFocusZone === 'board' &&
+  const hasH2 = !activeShiftTiles && !activeSkillAnim && remoteActive && remoteFocusZone === 'board' &&
                 remoteCursor.r >= 1 && remoteCursor.r <= rows && remoteCursor.c >= 1 && remoteCursor.c <= cols &&
                 grid[remoteCursor.r] && grid[remoteCursor.r][remoteCursor.c] > 0;
 
@@ -826,9 +827,10 @@ function gameLoop(now) {
     }
 
     const hasHint = !!(hintPair && grid[hintPair[0].r] && grid[hintPair[0].r][hintPair[0].c] > 0 && grid[hintPair[1].r][hintPair[1].c] > 0);
-    const hasHover = !activeShiftTiles && hoverTile.r >= 1 && hoverTile.r <= rows && hoverTile.c >= 1 && hoverTile.c <= cols &&
+    const hasHover = !activeShiftTiles && !activeSkillAnim &&
+                     hoverTile.r >= 1 && hoverTile.r <= rows && hoverTile.c >= 1 && hoverTile.c <= cols &&
                      grid[hoverTile.r] && grid[hoverTile.r][hoverTile.c] > 0 && specialGrid[hoverTile.r][hoverTile.c] !== 3;
-    const hasHover2P = !activeShiftTiles && remoteActive && remoteFocusZone === 'board' &&
+    const hasHover2P = !activeShiftTiles && !activeSkillAnim && remoteActive && remoteFocusZone === 'board' &&
                        remoteCursor.r >= 1 && remoteCursor.r <= rows && remoteCursor.c >= 1 && remoteCursor.c <= cols &&
                        grid[remoteCursor.r] && grid[remoteCursor.r][remoteCursor.c] > 0;
     const hasFx = hasHint || hasHover || hasHover2P || !!linkPath || particles.length > 0 || floatingTexts.length > 0;

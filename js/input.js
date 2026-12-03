@@ -281,8 +281,9 @@ bgCanvasEl.addEventListener('mouseleave', () => {
   }
 });
 
-// ================= 2P 电视遥控器独立导航与棋盘跳空移动 =================
+// ================= 2P 电视遥控器独立导航与棋盘移动 =================
 let remoteFocusedEl = null;
+let lastTitleFocusedEl = null;
 
 function setRemoteFocusedEl(el) {
   if (remoteFocusedEl && remoteFocusedEl !== el) {
@@ -291,6 +292,9 @@ function setRemoteFocusedEl(el) {
   remoteFocusedEl = el || null;
   if (remoteFocusedEl) {
     remoteFocusedEl.classList.add('remote-focus');
+    if (!inGame && remoteFocusedEl.closest && remoteFocusedEl.closest('#title-screen')) {
+      lastTitleFocusedEl = remoteFocusedEl;
+    }
   }
 }
 
@@ -307,6 +311,51 @@ function getVisibleButtons(containerSelector) {
     if (r.width > 0 && r.height > 0) res.push(b);
   }
   return res;
+}
+
+function getModalButtons(modalEl) {
+  if (!modalEl) return [];
+  const all = modalEl.querySelectorAll('button');
+  const res = [];
+  for (let i = 0; i < all.length; i++) {
+    const b = all[i];
+    const st = window.getComputedStyle(b);
+    if (st.display !== 'none' && st.visibility !== 'hidden' && !b.disabled) {
+      res.push(b);
+    }
+  }
+  return res;
+}
+
+// 监听弹窗显示/隐藏：打开时自动聚焦首个按钮，关闭后自动归位焦点
+function syncRemoteOnModalChange() {
+  if (!remoteActive) return;
+  const openModal = getActiveModalScope(null);
+  if (openModal) {
+    const modalBtns = getModalButtons(openModal);
+    if (modalBtns.length && (!remoteFocusedEl || modalBtns.indexOf(remoteFocusedEl) === -1)) {
+      setRemoteFocusedEl(modalBtns[0]);
+    }
+  } else if (inGame) {
+    if (!paused && !gameOver) enterRemoteZone('board');
+  } else {
+    const titleBtns = getVisibleButtons('#title-screen');
+    if (lastTitleFocusedEl && titleBtns.indexOf(lastTitleFocusedEl) !== -1) {
+      setRemoteFocusedEl(lastTitleFocusedEl);
+    } else if (titleBtns.length) {
+      const startBtn = document.querySelector('#title-screen .big-start');
+      setRemoteFocusedEl(startBtn || titleBtns[0]);
+    }
+  }
+}
+
+if (typeof MutationObserver === 'function') {
+  const modalObserver = new MutationObserver(() => {
+    syncRemoteOnModalChange();
+  });
+  document.querySelectorAll('.modal-mask').forEach(el => {
+    modalObserver.observe(el, { attributes: true, attributeFilter: ['class'] });
+  });
 }
 
 function getTitleRows() {
@@ -373,39 +422,6 @@ function moveTitleFocus(dir) {
   setRemoteFocusedEl(best);
 }
 
-function findNextBtnSpatial(buttons, curBtn, dir) {
-  if (!buttons.length) return null;
-  if (!curBtn || buttons.indexOf(curBtn) === -1) return buttons[0];
-  const cr = curBtn.getBoundingClientRect();
-  const cx = cr.left + cr.width * 0.5;
-  const cy = cr.top + cr.height * 0.5;
-
-  let best = null;
-  let bestScore = Infinity;
-  for (let i = 0; i < buttons.length; i++) {
-    const b = buttons[i];
-    if (b === curBtn) continue;
-    const br = b.getBoundingClientRect();
-    const bx = br.left + br.width * 0.5;
-    const by = br.top + br.height * 0.5;
-    const dx = bx - cx;
-    const dy = by - cy;
-
-    let primary = 0, cross = 0;
-    if (dir === 'left')       { if (dx >= -4) continue; primary = -dx; cross = Math.abs(dy); }
-    else if (dir === 'right') { if (dx <= 4)  continue; primary = dx;  cross = Math.abs(dy); }
-    else if (dir === 'up')    { if (dy >= -4) continue; primary = -dy; cross = Math.abs(dx); }
-    else if (dir === 'down')  { if (dy <= 4)  continue; primary = dy;  cross = Math.abs(dx); }
-
-    const score = primary + cross * 2.2;
-    if (score < bestScore) {
-      bestScore = score;
-      best = b;
-    }
-  }
-  return best || curBtn;
-}
-
 function isTileCellOccupied(r, c) {
   return r >= 1 && r <= rows && c >= 1 && c <= cols && grid[r] && grid[r][c] > 0;
 }
@@ -420,7 +436,6 @@ function resetRemoteCursorToBoard() {
 function ensureValidRemoteCursor() {
   if (!inGame || !grid || !grid.length) return;
   if (isTileCellOccupied(remoteCursor.r, remoteCursor.c)) return;
-  // 从原位置附近螺旋/曼哈顿距离找最近的非空格
   const sr = (remoteCursor.r >= 1 && remoteCursor.r <= rows) ? remoteCursor.r : 1;
   const sc = (remoteCursor.c >= 1 && remoteCursor.c <= cols) ? remoteCursor.c : 1;
   let best = null;
@@ -470,7 +485,7 @@ function enterRemoteZone(zone) {
   lastFxRenderT = 0;
 }
 
-// 棋盘移动：严格限制在棋盘内，空格跳过，到达右/左边缘则环绕跳到对侧边缘
+// 棋盘移动：严格限制在棋盘内，空格跳过，上下左右四边均支持环绕穿越
 function moveRemoteOnBoard(dir) {
   ensureValidRemoteCursor();
   const r = remoteCursor.r, c = remoteCursor.c;
@@ -489,7 +504,6 @@ function moveRemoteOnBoard(dir) {
       }
       if (bestR !== -1) { remoteCursor = { r: bestR, c: cc }; lastFxRenderT = 0; return; }
     }
-    // 到达最右边缘 -> 环绕跳到最左边缘（优先同行）
     for (let cc = 1; cc <= c; cc++) {
       if (isTileCellOccupied(r, cc)) { remoteCursor = { r, c: cc }; lastFxRenderT = 0; return; }
     }
@@ -515,7 +529,6 @@ function moveRemoteOnBoard(dir) {
       }
       if (bestR !== -1) { remoteCursor = { r: bestR, c: cc }; lastFxRenderT = 0; return; }
     }
-    // 到达最左边缘 -> 环绕跳到最右边缘（优先同行）
     for (let cc = cols; cc >= c; cc--) {
       if (isTileCellOccupied(r, cc)) { remoteCursor = { r, c: cc }; lastFxRenderT = 0; return; }
     }
@@ -541,7 +554,6 @@ function moveRemoteOnBoard(dir) {
       }
       if (bestC !== -1) { remoteCursor = { r: rr, c: bestC }; lastFxRenderT = 0; return; }
     }
-    // 到达最下边缘 -> 环绕跳到最上边缘（优先同列）
     for (let rr = 1; rr <= r; rr++) {
       if (isTileCellOccupied(rr, c)) { remoteCursor = { r: rr, c }; lastFxRenderT = 0; return; }
     }
@@ -567,7 +579,6 @@ function moveRemoteOnBoard(dir) {
       }
       if (bestC !== -1) { remoteCursor = { r: rr, c: bestC }; lastFxRenderT = 0; return; }
     }
-    // 到达最上边缘 -> 环绕跳到最下边缘（优先同列）
     for (let rr = rows; rr >= r; rr--) {
       if (isTileCellOccupied(rr, c)) { remoteCursor = { r: rr, c }; lastFxRenderT = 0; return; }
     }
@@ -589,7 +600,7 @@ window.onRemoteKey = function(key, isRepeat) {
   document.body.classList.add('remote-mode');
   if (typeof ensureAudioCtx === 'function') ensureAudioCtx();
 
-  // 1. 已打开弹窗处理
+  // 1. 优先处理已打开的弹窗
   const openModal = getActiveModalScope(null);
   if (openModal) {
     if (key === 'back') {
@@ -604,27 +615,27 @@ window.onRemoteKey = function(key, isRepeat) {
       else { closeMsgOk(); }
       return;
     }
-    const modalBtns = Array.from(openModal.querySelectorAll('button')).filter(b => {
-      const st = window.getComputedStyle(b);
-      return st.display !== 'none' && !b.disabled;
-    });
+
+    const modalBtns = getModalButtons(openModal);
     if (openModal.id === 'modal-rank' && (key === 'up' || key === 'down')) {
       const rl = document.getElementById('rank-list');
       if (rl) rl.scrollTop += (key === 'down' ? 60 : -60);
     }
     if (!modalBtns.length) return;
-    if (!remoteFocusedEl || modalBtns.indexOf(remoteFocusedEl) === -1) {
+
+    let idx = modalBtns.indexOf(remoteFocusedEl);
+    if (idx === -1) {
       setRemoteFocusedEl(modalBtns[0]);
       if (key === 'ok') triggerButtonOnce(modalBtns[0]);
       return;
     }
+
     if (key === 'ok') {
-      triggerButtonOnce(remoteFocusedEl);
-      setTimeout(() => {
-        if (inGame && !paused && !getActiveModalScope(null)) enterRemoteZone('board');
-      }, 20);
-    } else if (key === 'left' || key === 'right' || key === 'up' || key === 'down') {
-      moveTitleFocus(key);
+      triggerButtonOnce(modalBtns[idx]);
+    } else if (key === 'right' || key === 'down') {
+      if (idx < modalBtns.length - 1) setRemoteFocusedEl(modalBtns[idx + 1]);
+    } else if (key === 'left' || key === 'up') {
+      if (idx > 0) setRemoteFocusedEl(modalBtns[idx - 1]);
     }
     return;
   }
@@ -653,17 +664,16 @@ window.onRemoteKey = function(key, isRepeat) {
     }
     if (key === 'ok') {
       triggerButtonOnce(remoteFocusedEl);
-      if (inGame) enterRemoteZone('board');
+      if (inGame && !getActiveModalScope(null)) enterRemoteZone('board');
     } else if (key === 'left' || key === 'right' || key === 'up' || key === 'down') {
       moveTitleFocus(key);
     }
     return;
   }
 
-  // 3. 游戏局内：三键各司其职（方向键=棋盘，菜单键=技能栏循环，返回键=左侧菜单栏循环）
+  // 3. 游戏局内：三键各司其职
   if (paused || gameOver) return;
 
-  // 菜单键：只在右侧技能栏内循环移动，不跳回棋盘
   if (key === 'menu') {
     const skillList = getVisibleSkillButtons();
     if (!skillList.length) return;
@@ -676,7 +686,6 @@ window.onRemoteKey = function(key, isRepeat) {
     return;
   }
 
-  // 返回键：炸弹瞄准中优先取消炸弹；否则只在左侧菜单栏内循环（双人同在时禁用）
   if (key === 'back') {
     if (bombModeP2) {
       setBombMode(false, 'p2');
@@ -695,7 +704,6 @@ window.onRemoteKey = function(key, isRepeat) {
     return;
   }
 
-  // 方向键：无论当前焦点在技能栏还是菜单栏，按方向键立刻回到棋盘移动
   if (key === 'up' || key === 'down' || key === 'left' || key === 'right') {
     if (introLock || activeSkillAnim) return;
     if (remoteFocusZone !== 'board') {
@@ -705,7 +713,6 @@ window.onRemoteKey = function(key, isRepeat) {
     return;
   }
 
-  // 确认键：执行当前所在区域的高亮目标
   if (key === 'ok') {
     if (remoteFocusZone === 'right') {
       const skillList = getVisibleSkillButtons();
