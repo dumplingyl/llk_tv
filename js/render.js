@@ -322,17 +322,16 @@ function drawGiftRibbon(x, y, fw, fh) {
   drawCtx.restore();
 }
 
-// 绘制单个立体方块（支持 1P/2P 选中、透视闪烁、悬停上浮、透明度与微颤偏移）
+// 绘制单个立体方块（悬停=上浮+各自色系深底色；选中=高亮粗边框）
 function drawSingleTile(rPos, cPos, val, sval, isSel, isHintBlink, pal, waveScale = 1, alphaMod = 1, extraShake = { x: 0, y: 0 }, opts = null) {
   if (waveScale <= 0 || alphaMod <= 0) return;
   const isSel2P = !!(opts && opts.isSel2P);
-  const isHover = !!(opts && opts.isHover);
-  const hoverColor = (opts && opts.hoverColor) || '#ffff77';
-  const hoverWidth = (opts && opts.hoverWidth) || 2.5;
+  const hoverPlayer = (opts && opts.hoverPlayer) || ''; // '' | 'p1' | 'p2' | 'both'
+  const isHover = !!hoverPlayer;
 
   const x = Math.round(offsetX + (cPos - 1) * tileW + extraShake.x);
   let y = Math.round(offsetY + (rPos - 1) * tileH + extraShake.y);
-  if (isHover && !isSel && !isSel2P) y -= 2; // 悬停上浮 2px
+  if (isHover && !isSel && !isSel2P) y -= 2; // 未选中悬停上浮 2px
 
   const depth = Math.max(3, Math.floor(tileW * 0.07));
   const fw = tileW - depth;
@@ -345,10 +344,9 @@ function drawSingleTile(rPos, cPos, val, sval, isSel, isHintBlink, pal, waveScal
 
   if (sval === 3) {
     drawVectorStone(x, y, fw, fh);
-    if (isHover) {
-      drawCtx.strokeStyle = hoverColor;
-      drawCtx.lineWidth = hoverWidth;
-      drawCtx.strokeRect(x + 1, y + 1, fw - 2, fh - 2);
+    if (hoverPlayer === 'p2' || hoverPlayer === 'both') {
+      drawCtx.fillStyle = 'rgba(56, 189, 248, 0.36)';
+      drawCtx.fillRect(x + 1, y + 1, fw - 2, fh - 2);
     }
     if (alphaMod < 1) drawCtx.restore();
     return;
@@ -359,38 +357,60 @@ function drawSingleTile(rPos, cPos, val, sval, isSel, isHintBlink, pal, waveScal
   const hiShadow = eyePhase === 0 ? '#007a74' : '#b89600';
   const hiShadowEdge = eyePhase === 0 ? '#004d49' : '#6b5500';
 
-  drawCtx.fillStyle = isHintBlink ? hiShadow : pal.shadow;
+  let shadowCol = pal.shadow;
+  let shadowEdgeCol = pal.shadowEdge;
+  if (isHintBlink) {
+    shadowCol = hiShadow;
+    shadowEdgeCol = hiShadowEdge;
+  } else if (!isSel && !isSel2P && isHover) {
+    if (hoverPlayer === 'p2') { shadowCol = '#277296'; shadowEdgeCol = '#144259'; }
+    else if (hoverPlayer === 'p1') { shadowCol = '#9c8228'; shadowEdgeCol = '#5c4b10'; }
+    else { shadowCol = '#5a7a64'; shadowEdgeCol = '#2b4032'; }
+  }
+
+  drawCtx.fillStyle = shadowCol;
   drawCtx.fillRect(x + depth, y + depth, fw, fh);
-  drawCtx.strokeStyle = isHintBlink ? hiShadowEdge : pal.shadowEdge;
+  drawCtx.strokeStyle = shadowEdgeCol;
   drawCtx.lineWidth = 1;
   drawCtx.strokeRect(x + depth, y + depth, fw, fh);
 
   let faceColor = pal.face;
   if (sval === 1) faceColor = '#fff6b8';
   if (isSel) faceColor = '#9a9a9a';
-  else if (isSel2P) faceColor = '#7c8ba1';
+  else if (isSel2P) faceColor = '#6e7f99';
   else if (isHintBlink) faceColor = hiBg;
+  else if (hoverPlayer === 'p1') faceColor = '#dec464';
+  else if (hoverPlayer === 'p2') faceColor = '#56b8e0';
 
-  drawCtx.fillStyle = faceColor;
-  drawCtx.fillRect(x, y, fw, fh);
+  if (hoverPlayer === 'both' && !isSel && !isSel2P && !isHintBlink) {
+    const halfW = Math.floor(fw * 0.5);
+    drawCtx.fillStyle = '#dec464';
+    drawCtx.fillRect(x, y, halfW, fh);
+    drawCtx.fillStyle = '#56b8e0';
+    drawCtx.fillRect(x + halfW, y, fw - halfW, fh);
+  } else {
+    drawCtx.fillStyle = faceColor;
+    drawCtx.fillRect(x, y, fw, fh);
+  }
 
+  // 边框描边：平时/悬停保持普通框，选中时再高亮粗边框
   let strokeColor = '#ffffff';
   let strokeW = 2;
-  if (isSel) { strokeColor = '#ff6600'; strokeW = 3; }
-  else if (isSel2P) { strokeColor = '#ff4fd8'; strokeW = 3; }
+  if (isSel) { strokeColor = '#ff6600'; strokeW = 3.5; }
+  else if (isSel2P) { strokeColor = '#ff4fd8'; strokeW = 3.5; }
   else if (isHintBlink) {
     strokeColor = eyePhase === 0 ? '#00ffff' : '#ffd700';
     strokeW = 3.5;
   }
-  else if (isHover) { strokeColor = hoverColor; strokeW = hoverWidth; }
   else if (sval === 1) { strokeColor = '#ffd700'; strokeW = 2.5; }
 
   drawCtx.strokeStyle = strokeColor;
   drawCtx.lineWidth = strokeW;
   drawCtx.strokeRect(x + 1, y + 1, fw - 2, fh - 2);
 
-  if (isHover && (isSel || isSel2P)) {
-    drawCtx.strokeStyle = hoverColor;
+  // 若 2P 遥控器正停在已选方块上，加一层细青内框标明光标仍在当前格
+  if ((hoverPlayer === 'p2' || hoverPlayer === 'both') && (isSel || isSel2P)) {
+    drawCtx.strokeStyle = '#38bdf8';
     drawCtx.lineWidth = 2;
     drawCtx.strokeRect(x + 4, y + 4, fw - 8, fh - 8);
   }
@@ -663,39 +683,42 @@ function renderFxLayer(dtStep, now) {
                 remoteCursor.r >= 1 && remoteCursor.r <= rows && remoteCursor.c >= 1 && remoteCursor.c <= cols &&
                 grid[remoteCursor.r] && grid[remoteCursor.r][remoteCursor.c] > 0;
 
-  if (hasH1) {
+  const sameCell = hasH1 && hasH2 && hoverTile.r === remoteCursor.r && hoverTile.c === remoteCursor.c;
+
+  if (sameCell) {
     const r = hoverTile.r, c = hoverTile.c;
     const isSel1 = !!(selected && selected.r === r && selected.c === c);
     const isSel2 = !!(selectedP2 && selectedP2.r === r && selectedP2.c === c);
-    if (!isSel1) {
-      drawCtx = fxCtx;
-      drawSingleTile(r, c, grid[r][c], specialGrid[r][c], isSel1, false, pal, 1, 1, { x: 0, y: 0 }, {
-        isSel2P: isSel2, isHover: true, hoverColor: '#ffff77', hoverWidth: 2.5
-      });
-      drawCtx = bgCtx;
-    }
-  }
-
-  if (hasH2) {
-    const r = remoteCursor.r, c = remoteCursor.c;
-    const isSel1 = !!(selected && selected.r === r && selected.c === c);
-    const isSel2 = !!(selectedP2 && selectedP2.r === r && selectedP2.c === c);
-    const sameAs1P = hasH1 && hoverTile.r === r && hoverTile.c === c;
     drawCtx = fxCtx;
-    if (sameAs1P && !isSel1 && !isSel2) {
-      const depth = Math.max(3, Math.floor(tileW * 0.07));
-      const hx = Math.round(offsetX + (c - 1) * tileW);
-      const hy = Math.round(offsetY + (r - 1) * tileH) - 2;
-      fxCtx.strokeStyle = '#00e5ff';
-      fxCtx.lineWidth = 2.5;
-      fxCtx.strokeRect(hx + 4, hy + 4, tileW - depth - 8, tileH - depth - 8);
-    } else {
-      drawSingleTile(r, c, grid[r][c], specialGrid[r][c], isSel1, false, pal, 1, 1, { x: 0, y: 0 }, {
-        isSel2P: isSel2, isHover: true, hoverColor: '#00e5ff', hoverWidth: 3
-      });
-    }
+    drawSingleTile(r, c, grid[r][c], specialGrid[r][c], isSel1, false, pal, 1, 1, { x: 0, y: 0 }, {
+      isSel2P: isSel2, hoverPlayer: 'both'
+    });
     if (bombModeP2) drawRemoteCrosshair(fxCtx, r, c);
     drawCtx = bgCtx;
+  } else {
+    if (hasH1) {
+      const r = hoverTile.r, c = hoverTile.c;
+      const isSel1 = !!(selected && selected.r === r && selected.c === c);
+      const isSel2 = !!(selectedP2 && selectedP2.r === r && selectedP2.c === c);
+      if (!isSel1) {
+        drawCtx = fxCtx;
+        drawSingleTile(r, c, grid[r][c], specialGrid[r][c], isSel1, false, pal, 1, 1, { x: 0, y: 0 }, {
+          isSel2P: isSel2, hoverPlayer: 'p1'
+        });
+        drawCtx = bgCtx;
+      }
+    }
+    if (hasH2) {
+      const r = remoteCursor.r, c = remoteCursor.c;
+      const isSel1 = !!(selected && selected.r === r && selected.c === c);
+      const isSel2 = !!(selectedP2 && selectedP2.r === r && selectedP2.c === c);
+      drawCtx = fxCtx;
+      drawSingleTile(r, c, grid[r][c], specialGrid[r][c], isSel1, false, pal, 1, 1, { x: 0, y: 0 }, {
+        isSel2P: isSel2, hoverPlayer: 'p2'
+      });
+      if (bombModeP2) drawRemoteCrosshair(fxCtx, r, c);
+      drawCtx = bgCtx;
+    }
   }
 
   if (linkPath && linkPath.length >= 2) {

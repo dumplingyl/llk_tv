@@ -1,6 +1,6 @@
 {
-    "versionName":  "1.0.9",
-    "buildCode":  9,
+    "versionName":  "1.0.10",
+    "buildCode":  10,
     "minApkCode":  1,
     "note":  "优化与更新",
     "files":  {
@@ -137,8 +137,8 @@
                                      "size":  2123
                                  },
                   "js/render.js":  {
-                                       "sha256":  "6273d169058e861393eb6f99e83f135ebc424c80a5c137098cb5efa1ace0abfa",
-                                       "size":  29952
+                                       "sha256":  "c20acde33564f3d7031381a15849efb4e5604126c7ef8672437e0ba719cd9b5d",
+                                       "size":  30945
                                    },
                   "js/sfx.js":  {
                                     "sha256":  "1902bd57956cdbe5c4355a1ebf1d80f3ad5641379d13f3a1318cbf7b39925dc5",
