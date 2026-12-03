@@ -131,6 +131,7 @@ body.mode-infinite #timer-bar {
   width: min(100px, 14.2vh);
   height: min(100px, 14.2vh);
   background: transparent;
+  background-clip: padding-box;
   border-radius: 16px;
   border: 2.5px solid #356e52;
   color: #fff;
@@ -141,15 +142,22 @@ body.mode-infinite #timer-bar {
   gap: 4px;
   cursor: pointer;
   box-shadow: none;
-  transition: border-color 0.2s, filter 0.15s;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: border-color 0.2s, background 0.15s, filter 0.15s, transform 0.1s;
 }
 .side-ctrl-btn > * {
   pointer-events: none;
 }
 .side-ctrl-btn:hover,
-.side-ctrl-btn:focus {
-  filter: brightness(1.25);
+.side-ctrl-btn:focus,
+.side-ctrl-btn:focus-visible {
+  filter: brightness(1.22);
   outline: none;
+}
+.side-ctrl-btn:active {
+  background: rgba(255, 255, 255, 0.10);
+  transform: scale(0.95);
 }
 
 .s-ctrl-icon {
@@ -195,6 +203,7 @@ body.mode-infinite .side-ctrl-btn.ctrl-exit  { border-color: #c4686e; }
   width: min(100px, 14.2vh);
   height: min(100px, 14.2vh);
   background: rgba(12, 34, 25, 0.90);
+  background-clip: padding-box;
   border: 2.5px solid #356e52;
   border-radius: 16px;
   color: #fff;
@@ -204,14 +213,24 @@ body.mode-infinite .side-ctrl-btn.ctrl-exit  { border-color: #c4686e; }
   justify-content: center;
   gap: 4px;
   cursor: pointer;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
   box-shadow: 0 8px 20px rgba(0, 0, 0, 0.65);
-  transition: border-color 0.2s, background 0.2s, filter 0.15s;
+  transition: border-color 0.2s, background 0.2s, filter 0.15s, transform 0.1s;
 }
 body.mode-infinite .floating-skill-btn {
   background: rgba(11, 30, 50, 0.90);
   border-color: #346b94;
 }
 .floating-skill-btn:hover:not(:disabled) { border-color: #d6b656; filter: brightness(1.14); }
+.floating-skill-btn:focus,
+.floating-skill-btn:focus-visible {
+  outline: none;
+}
+.floating-skill-btn:active:not(:disabled) {
+  filter: brightness(1.28);
+  transform: scale(0.95);
+}
 body.mode-infinite .floating-skill-btn:hover:not(:disabled) { border-color: #72cfc8; }
 .floating-skill-btn.active-target {
   border-color: #e05270 !important;
