@@ -9,13 +9,25 @@ function updateHUD() {
   setTimerBarPct(pct);
 }
 
-let toastTimer = null;
-function showToast(msg) {
+let toastTimerP1 = null;
+let toastTimerP2 = null;
+function showToast(msg, player = 'p1') {
+  if (player === 'p2') {
+    const el2 = document.getElementById('toast-p2');
+    if (!el2) return;
+    el2.textContent = msg;
+    el2.style.display = 'block';
+    clearTimeout(toastTimerP2);
+    toastTimerP2 = setTimeout(() => { el2.style.display = 'none'; }, 2500);
+    return;
+  }
+
   const el = document.getElementById('toast');
+  if (!el) return;
   el.textContent = msg;
   el.style.display = 'block';
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => { el.style.display = 'none'; }, 2500);
+  clearTimeout(toastTimerP1);
+  toastTimerP1 = setTimeout(() => { el.style.display = 'none'; }, 2500);
 }
 
 let msgOkCb = null, msgCancelCb = null;
@@ -37,7 +49,7 @@ function closeModal(id) { document.getElementById(id).classList.remove('show'); 
 function togglePause() {
   if (gameOver) return;
   paused = !paused;
-  setBombMode(false);
+  setBombMode(false, 'all');
   lastStaticKey = '';
   renderStaticBoard();
   clearFxLayer();
@@ -110,53 +122,67 @@ function consumeSkillOrBuy(key) {
   return null;
 }
 
-function useSkillEye() {
-  if (paused || gameOver || linkAnimating || introLock || activeSkillAnim) return;
-  if (hintPair && grid[hintPair[0].r][hintPair[0].c] > 0 && grid[hintPair[1].r][hintPair[1].c] > 0) {
-    showToast('当前已有透视高亮对');
-    return;
-  }
-  const pair = findAnyValidPair();
-  if (!pair) { showToast('当前暂无可消方块'); return; }
-
-  const res = consumeSkillOrBuy('eye');
-  if (!res) return;
-
-  setBombMode(false);
-  hintPair = pair;
-  selected = null;
-  playSFX('hint');
-  showToast(res.paid ? `消耗 ${res.cost} 分发动【透视之眼】！` : '透视之眼发动！已高亮一对可消方块');
-  saveAutoProgress();
+function useSkillByKey(key, player = 'p1') {
+  if (key === 'undo') return useSkillUndo(player);
+  if (key === 'eye') return useSkillEye(player);
+  if (key === 'shuffle') return useSkillShuffle(player);
+  if (key === 'match') return useSkillMatch(player);
+  if (key === 'bomb') return useSkillBomb(player);
+  return false;
 }
 
-function useSkillShuffle() {
-  if (paused || gameOver || linkAnimating || introLock || activeSkillAnim) return;
-  const res = consumeSkillOrBuy('shuffle');
-  if (!res) return;
+function useSkillEye(player = 'p1') {
+  if (paused || gameOver || linkAnimating || introLock || activeSkillAnim) return false;
+  if (hintPair && grid[hintPair[0].r][hintPair[0].c] > 0 && grid[hintPair[1].r][hintPair[1].c] > 0) {
+    showToast('当前已有透视高亮对', player);
+    return true;
+  }
+  const pair = findAnyValidPair();
+  if (!pair) { showToast('当前暂无可消方块', player); return false; }
 
-  setBombMode(false);
+  const res = consumeSkillOrBuy('eye', player);
+  if (!res) return false;
+
+  setBombMode(false, player);
+  hintPair = pair;
+  if (player === 'p2') selectedP2 = null;
+  else selected = null;
+  playSFX('hint');
+  showToast(res.paid ? `消耗 ${res.cost} 分发动【透视之眼】！` : '透视之眼发动！已高亮一对可消方块', player);
+  saveAutoProgress();
+  return true;
+}
+
+function useSkillShuffle(player = 'p1') {
+  if (paused || gameOver || linkAnimating || introLock || activeSkillAnim) return false;
+  const res = consumeSkillOrBuy('shuffle', player);
+  if (!res) return false;
+
+  setBombMode(false, player);
   selected = null;
+  selectedP2 = null;
   hintPair = null;
   initBoard(true);
+  if (typeof ensureValidRemoteCursor === 'function') ensureValidRemoteCursor();
   playSFX('shuffle');
   lastStaticKey = '';
   renderStaticBoard();
-  showToast(res.paid ? `消耗 ${res.cost} 分发动【妙手洗牌】！` : '妙手洗牌成功！已重排全部方块');
+  showToast(res.paid ? `消耗 ${res.cost} 分发动【妙手洗牌】！` : '妙手洗牌成功！已重排全部方块', player);
   saveAutoProgress();
+  return true;
 }
 
-function useSkillUndo() {
-  if (paused || gameOver || linkAnimating || introLock || activeSkillAnim) return;
+function useSkillUndo(player = 'p1') {
+  if (paused || gameOver || linkAnimating || introLock || activeSkillAnim) return false;
   if (undoStack.length === 0) {
     playSFX('bad');
-    showToast('已回到本关最初状态，无需消耗');
-    return;
+    showToast('已回到本关最初状态，无需消耗', player);
+    return false;
   }
-  const res = consumeSkillOrBuy('undo');
-  if (!res) return;
+  const res = consumeSkillOrBuy('undo', player);
+  if (!res) return false;
 
-  setBombMode(false);
+  setBombMode(false, player);
   const prev = undoStack.pop();
   grid = prev.grid;
   specialGrid = prev.specialGrid;
@@ -168,20 +194,23 @@ function useSkillUndo() {
     skills = { ...prev.skills, undo: currentUndoCount };
   }
   selected = null;
+  selectedP2 = null;
   hintPair = null;
+  if (typeof ensureValidRemoteCursor === 'function') ensureValidRemoteCursor();
   playSFX('undo');
   updateHUD();
   updateSkillUI();
   lastStaticKey = '';
   renderStaticBoard();
-  showToast(res.paid ? `消耗 ${res.cost} 分发动【时光倒流】！` : '时光倒流成功！已回退一步');
+  showToast(res.paid ? `消耗 ${res.cost} 分发动【时光倒流】！` : '时光倒流成功！已回退一步', player);
   saveAutoProgress();
+  return true;
 }
 
-function useSkillMatch() {
-  if (paused || gameOver || linkAnimating || introLock || activeSkillAnim) return;
+function useSkillMatch(player = 'p1') {
+  if (paused || gameOver || linkAnimating || introLock || activeSkillAnim) return false;
   const pair = findAnyValidPair();
-  if (!pair) { showToast('当前暂无可消方块'); return; }
+  if (!pair) { showToast('当前暂无可消方块', player); return false; }
 
   const undoSnap = {
     grid: grid.map(row => row.slice()),
@@ -190,10 +219,10 @@ function useSkillMatch() {
     skills: { ...skills }
   };
 
-  const res = consumeSkillOrBuy('match');
-  if (!res) return;
+  const res = consumeSkillOrBuy('match', player);
+  if (!res) return false;
 
-  setBombMode(false);
+  setBombMode(false, player);
   playSFX('magic');
 
   const p1 = pair[0], p2 = pair[1];
@@ -203,29 +232,34 @@ function useSkillMatch() {
 
   activeSkillAnim = {
     type: 'match',
+    player,
     startT: performance.now(),
     duration: 900,
     p1, p2,
     undoSnap
   };
-  showToast(res.paid ? `消耗 ${res.cost} 分发动【神奇魔棒】！` : '神奇魔棒发动！已自动消除一对方块');
+  showToast(res.paid ? `消耗 ${res.cost} 分发动【神奇魔棒】！` : '神奇魔棒发动！已自动消除一对方块', player);
+  return true;
 }
 
-function useSkillBomb() {
-  if (paused || gameOver || linkAnimating || introLock || activeSkillAnim) return;
+function useSkillBomb(player = 'p1') {
+  if (paused || gameOver || linkAnimating || introLock || activeSkillAnim) return false;
   if ((skills.bomb || 0) <= 0 && score < SKILL_META.bomb.price) {
-    showToast(`幸运炸弹次数不足，需 ${SKILL_META.bomb.price} 分购买`);
-    return;
+    showToast(`幸运炸弹次数不足，需 ${SKILL_META.bomb.price} 分购买`, player);
+    return false;
   }
-  setBombMode(!bombMode);
-  if (bombMode) {
+  const cur = (player === 'p2') ? bombModeP2 : bombModeP1;
+  setBombMode(!cur, player);
+  const nowOn = (player === 'p2') ? bombModeP2 : bombModeP1;
+  if (nowOn) {
     const needBuy = (skills.bomb || 0) <= 0;
-    showToast(needBuy ? `炸弹就绪（引爆将扣 ${SKILL_META.bomb.price} 分）！请点击目标` : '炸弹就绪！请点击目标方块或石块引爆');
+    showToast(needBuy ? `炸弹就绪（引爆扣 ${SKILL_META.bomb.price} 分）！请选目标` : '炸弹就绪！请选目标方块或石块引爆', player);
   }
+  return true;
 }
 
-function executeBombAt(r, c) {
-  setBombMode(false);
+function executeBombAt(r, c, player = 'p1') {
+  setBombMode(false, player);
 
   const undoSnap = {
     grid: grid.map(row => row.slice()),
@@ -234,7 +268,7 @@ function executeBombAt(r, c) {
     skills: { ...skills }
   };
 
-  const res = consumeSkillOrBuy('bomb');
+  const res = consumeSkillOrBuy('bomb', player);
   if (!res) return;
 
   const isStone = specialGrid[r][c] === 3;
@@ -253,9 +287,11 @@ function executeBombAt(r, c) {
   }
 
   hintPair = null;
-  selected = null;
+  if (player === 'p2') selectedP2 = null;
+  else selected = null;
   activeSkillAnim = {
     type: 'bomb',
+    player,
     startT: performance.now(),
     duration: 900,
     targets,
@@ -263,7 +299,7 @@ function executeBombAt(r, c) {
     shattered: false,
     undoSnap
   };
-  showToast(`轰！引爆 ${targets.length} 个${isStone ? '障碍石块' : '方块'}`);
+  showToast(`轰！引爆 ${targets.length} 个${isStone ? '障碍石块' : '方块'}`, player);
 }
 
 // ================= 游戏主流程：开局、点击消块、计分与过关结算 =================
@@ -301,16 +337,17 @@ function startLevel() {
     timeLeft = maxTime;
   }
 
-  setBombMode(false);
+  setBombMode(false, 'all');
   combo = 0;
   maxLevelCombo = 0;
   undoStack = [];
-  selected = null; hintPair = null; linkPath = null; linkAnimating = false;
-  pendingTileClick = null;
+  selected = null; selectedP2 = null; hintPair = null; linkPath = null; linkAnimating = false;
+  pendingTileClickP1 = null; pendingTileClickP2 = null;
   particles = []; floatingTexts = [];
 
   loadLevelBg(level);
   initBoard(false);
+  if (typeof resetRemoteCursorToBoard === 'function') resetRemoteCursorToBoard();
   resizeCanvas();
   updateHUD();
   updateSkillUI();
@@ -363,10 +400,11 @@ function triggerLevelIntro(capRaised = false) {
   }, 2500);
 }
 
-// 累加分数并生成逐行上浮渐隐飘字
-function addScore(pts, x, y, subLines = []) {
+// 累加分数并生成逐行上浮渐隐飘字（1P 金/天蓝，2P 霓虹樱桃粉）
+function addScore(pts, x, y, subLines = [], player = 'p1') {
   score += pts;
-  const mainCol = (gameMode === 'infinite') ? '#7dd3fc' : '#edd168';
+  const isP2 = (player === 'p2');
+  const mainCol = isP2 ? '#ff7ae5' : ((gameMode === 'infinite') ? '#7dd3fc' : '#edd168');
   const lineGap = 30;
   const maxStartY = Math.max(30, fxCanvasEl.height - 14 - subLines.length * lineGap);
   const baseY = Math.max(30, Math.min(maxStartY, y));
@@ -382,7 +420,7 @@ function addScore(pts, x, y, subLines = []) {
       x,
       y: baseY + (i + 1) * lineGap,
       text: item.text,
-      color: item.color,
+      color: isP2 ? '#67e8f9' : item.color,
       alpha: 1,
       vy: -1.05,
       wait: (i + 1) * 12,
@@ -390,6 +428,18 @@ function addScore(pts, x, y, subLines = []) {
       isMain: false
     });
   }
+}
+
+function revalidateSelectionsAndCursor() {
+  if (selected && (!grid[selected.r] || grid[selected.r][selected.c] === 0 ||
+      (selected.val && grid[selected.r][selected.c] !== selected.val))) {
+    selected = null;
+  }
+  if (selectedP2 && (!grid[selectedP2.r] || grid[selectedP2.r][selectedP2.c] === 0 ||
+      (selectedP2.val && grid[selectedP2.r][selectedP2.c] !== selectedP2.val))) {
+    selectedP2 = null;
+  }
+  if (typeof ensureValidRemoteCursor === 'function') ensureValidRemoteCursor();
 }
 
 function spawnBurstParticles(cx, cy, color = '#ffea00') {
@@ -403,36 +453,55 @@ function spawnBurstParticles(cx, cy, color = '#ffea00') {
   }
 }
 
-// 处理玩家点击棋盘格（支持连线期间预点击下一个方块）
-function handleTileClick(r, c) {
+// 处理玩家点击棋盘格（player = 'p1' 鼠标触屏 | 'p2' 遥控器，互不影响）
+function handleTileClick(r, c, player = 'p1') {
   if (paused || gameOver || introLock || activeSkillAnim) return;
   if (r < 1 || r > rows || c < 1 || c > cols || grid[r][c] === 0) return;
 
+  const isP2 = (player === 'p2');
+  const isBomb = isP2 ? bombModeP2 : bombModeP1;
+
   if (linkAnimating) {
-    if (!bombMode && specialGrid[r][c] !== 3) pendingTileClick = { r, c };
+    if (!isBomb && specialGrid[r][c] !== 3) {
+      if (isP2) pendingTileClickP2 = { r, c };
+      else pendingTileClickP1 = { r, c };
+    }
     return;
   }
 
-  if (bombMode) { executeBombAt(r, c); return; }
+  if (isBomb) { executeBombAt(r, c, player); return; }
 
   if (specialGrid[r][c] === 3) {
     playSFX('bad');
-    showToast('障碍石块无法直接消除，可用【幸运炸弹】炸碎');
+    showToast('障碍石块无法直接消除，可用【幸运炸弹】炸碎', player);
     return;
   }
 
-  if (!selected) {
-    selected = { r, c };
+  let curSel = isP2 ? selectedP2 : selected;
+  if (curSel && (!grid[curSel.r] || grid[curSel.r][curSel.c] === 0 ||
+      (curSel.val && grid[curSel.r][curSel.c] !== curSel.val))) {
+    curSel = null;
+    if (isP2) selectedP2 = null; else selected = null;
+  }
+
+  const setSel = (v) => {
+    if (isP2) selectedP2 = v;
+    else selected = v;
+    lastStaticKey = '';
+  };
+
+  if (!curSel) {
+    setSel({ r, c, val: grid[r][c] });
     playSFX('select');
     return;
   }
-  if (selected.r === r && selected.c === c) {
-    selected = null;
+  if (curSel.r === r && curSel.c === c) {
+    setSel(null);
     return;
   }
 
-  const sameIcon = grid[selected.r][selected.c] === grid[r][c];
-  const path = findPath(selected.r, selected.c, r, c);
+  const sameIcon = grid[curSel.r][curSel.c] === grid[r][c];
+  const path = findPath(curSel.r, curSel.c, r, c);
   if (path) {
     const now = performance.now();
     if (now - lastMatchTime <= 3500) combo++;
@@ -441,10 +510,10 @@ function handleTileClick(r, c) {
     maxLevelCombo = Math.max(maxLevelCombo, combo);
 
     playSFX('match');
-    if (combo >= 5) showToast(`★ 干得漂亮！连击 ×${combo}`);
+    if (combo >= 5) showToast(`★ 干得漂亮！连击 ×${combo}`, player);
 
     if (hintPair) {
-      const p1 = selected, p2 = { r, c };
+      const p1 = curSel, p2 = { r, c };
       const matchHint =
         (hintPair[0].r === p1.r && hintPair[0].c === p1.c) ||
         (hintPair[0].r === p2.r && hintPair[0].c === p2.c) ||
@@ -453,19 +522,25 @@ function handleTileClick(r, c) {
       if (matchHint) hintPair = null;
     }
 
-    const p1 = selected, p2 = { r, c };
-    selected = null;
-    pendingTileClick = null;
+    const p1 = curSel, p2 = { r, c };
+    setSel(null);
+    if (isP2) pendingTileClickP2 = null;
+    else pendingTileClickP1 = null;
     linkPath = path;
     linkAnimating = true;
 
     const x1 = offsetX + (p1.c - 0.5) * tileW, y1 = offsetY + (p1.r - 0.5) * tileH;
     const x2 = offsetX + (p2.c - 0.5) * tileW, y2 = offsetY + (p2.r - 0.5) * tileH;
-    spawnBurstParticles(x1, y1);
-    spawnBurstParticles(x2, y2);
+    const burstColor = isP2 ? '#67e8f9' : '#ffea00';
+    spawnBurstParticles(x1, y1, burstColor);
+    spawnBurstParticles(x2, y2, burstColor);
 
     setTimeout(() => {
-      if (!inGame || gameOver) { linkPath = null; linkAnimating = false; pendingTileClick = null; return; }
+      if (!inGame || gameOver) {
+        linkPath = null; linkAnimating = false;
+        pendingTileClickP1 = null; pendingTileClickP2 = null;
+        return;
+      }
 
       undoStack.push({
         grid: grid.map(row => row.slice()),
@@ -501,11 +576,11 @@ function handleTileClick(r, c) {
         if (maxTime > 0) timeLeft = Math.min(maxTime, timeLeft + 5);
       }
       if (specialGrid[p1.r][p1.c] === 2 || specialGrid[p2.r][p2.c] === 2) {
-        triggerGiftBoxReward();
+        triggerGiftBoxReward(player);
       }
 
       const totalGain = Math.round(baseGain * multiplier);
-      addScore(totalGain, x2, y2 - 12, subLines);
+      addScore(totalGain, x2, y2 - 12, subLines, player);
 
       grid[p1.r][p1.c] = 0; specialGrid[p1.r][p1.c] = 0;
       grid[p2.r][p2.c] = 0; specialGrid[p2.r][p2.c] = 0;
@@ -515,7 +590,8 @@ function handleTileClick(r, c) {
       updateSkillUI();
 
       if (countRemaining() === 0) {
-        pendingTileClick = null;
+        pendingTileClickP1 = null;
+        pendingTileClickP2 = null;
         linkAnimating = false;
         onLevelClear();
       } else {
@@ -526,26 +602,32 @@ function handleTileClick(r, c) {
             hintPair = null;
           }
           checkDeadlock();
+          revalidateSelectionsAndCursor();
           updateHUD();
           updateSkillUI();
           saveAutoProgress();
-          if (pendingTileClick && !paused && !gameOver && !introLock && !activeSkillAnim) {
-            const pt = pendingTileClick;
-            pendingTileClick = null;
-            handleTileClick(pt.r, pt.c);
+          if (pendingTileClickP1 && !paused && !gameOver && !introLock && !activeSkillAnim) {
+            const pt1 = pendingTileClickP1; pendingTileClickP1 = null;
+            handleTileClick(pt1.r, pt1.c, 'p1');
           } else {
-            pendingTileClick = null;
+            pendingTileClickP1 = null;
+          }
+          if (pendingTileClickP2 && !paused && !gameOver && !introLock && !activeSkillAnim) {
+            const pt2 = pendingTileClickP2; pendingTileClickP2 = null;
+            handleTileClick(pt2.r, pt2.c, 'p2');
+          } else {
+            pendingTileClickP2 = null;
           }
         });
       }
     }, 145);
   } else {
     playSFX(sameIcon ? 'same_bad' : 'bad');
-    selected = { r, c };
+    setSel({ r, c, val: grid[r][c] });
   }
 }
 
-function triggerGiftBoxReward() {
+function triggerGiftBoxReward(player = 'p1') {
   const pool = ['skill', 'score'];
   if (maxTime > 0) pool.push('time');
   const g = pool[Math.floor(Math.random() * pool.length)];
@@ -563,7 +645,7 @@ function triggerGiftBoxReward() {
     score += 300;
     txt = '★ 礼盒奖励：分数 +300';
   }
-  showToast(txt);
+  showToast(txt, player);
   updateHUD();
   updateSkillUI();
 }
@@ -574,7 +656,7 @@ function checkDeadlock() {
   playSFX('shuffle');
   lastStaticKey = '';
   renderStaticBoard();
-  showToast('当前已无解，系统自动免费洗牌！');
+  showToast('当前已无解，系统自动免费洗牌！', 'system');
 }
 
 function onLevelClear() {
@@ -654,7 +736,7 @@ function onLevelClear() {
 function triggerGameOver(reason, isWin = false) {
   gameOver = true;
   paused = true;
-  setBombMode(false);
+  setBombMode(false, 'all');
   clearAutoSave();
   if (!isWin) {
     playSFX('lose');
@@ -772,18 +854,21 @@ function resumeAutoSave(d) {
 
   gameOver = false;
   paused = false;
-  setBombMode(false);
+  setBombMode(false, 'all');
   selected = null;
+  selectedP2 = null;
   hintPair = null;
   linkPath = null;
   linkAnimating = false;
-  pendingTileClick = null;
+  pendingTileClickP1 = null;
+  pendingTileClickP2 = null;
   shiftAnimToken++;
   activeShiftTiles = null;
   activeSkillAnim = null;
   particles = [];
   floatingTexts = [];
   introLock = false;
+  if (typeof resetRemoteCursorToBoard === 'function') resetRemoteCursorToBoard();
 
   playSFX('start');
   stopTitleBgm();
@@ -801,7 +886,7 @@ function resumeAutoSave(d) {
   lastStaticKey = '';
   renderStaticBoard();
   clearFxLayer();
-  showToast(`已恢复${gameMode === 'infinite' ? '无限模式' : '经典模式'}进度：第 ${level} 关`);
+  showToast(`已恢复${gameMode === 'infinite' ? '无限模式' : '经典模式'}进度：第 ${level} 关`, 'system');
 }
 
 function promptResumeSave(saved, onDiscard = null, discardText = '放弃存档') {
@@ -845,7 +930,7 @@ window.onAppPause = function() {
     const hasOpenModal = document.querySelector('.modal-mask.show');
     if (!paused && !hasOpenModal) {
       paused = true;
-      setBombMode(false);
+      setBombMode(false, 'all');
       lastStaticKey = '';
       renderStaticBoard();
       clearFxLayer();

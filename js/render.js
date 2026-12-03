@@ -107,23 +107,35 @@ function buildCrosshairCursor() {
   return crosshairCursorCache;
 }
 
-// 切换炸弹瞄准模式与红色准星指针
-function setBombMode(on) {
-  bombMode = !!on;
-  const btn = document.getElementById('skill-btn-bomb');
-  if (btn) btn.classList.toggle('active-target', bombMode);
-  if (bombMode) {
-    document.body.style.cursor = buildCrosshairCursor();
-    if (window.AndroidApp && typeof window.AndroidApp.setCursorStyle === 'function') {
-      window.AndroidApp.setCursorStyle(4);
-    }
-  } else {
-    applyCursorStyle(cursorStyle);
+// 切换炸弹瞄准模式（1P 鼠标 / 2P 遥控器完全独立）
+function setBombMode(on, player = 'p1') {
+  if (player === 'all') {
+    setBombMode(false, 'p1');
+    setBombMode(false, 'p2');
+    return;
   }
+  const btn = document.getElementById('skill-btn-bomb');
+  if (player === 'p2') {
+    bombModeP2 = !!on;
+    if (btn) btn.classList.toggle('active-target-p2', bombModeP2);
+    lastFxRenderT = 0;
+  } else {
+    bombModeP1 = !!on;
+    bombMode = bombModeP1;
+    if (btn) btn.classList.toggle('active-target', bombModeP1);
+    if (bombModeP1) {
+      document.body.style.cursor = buildCrosshairCursor();
+      if (window.AndroidApp && typeof window.AndroidApp.setCursorStyle === 'function') {
+        window.AndroidApp.setCursorStyle(4);
+      }
+    } else {
+      applyCursorStyle(cursorStyle);
+    }
+  }
+  bombMode = bombModeP1 || bombModeP2;
 }
 
 // ================= 图案资源预加载与单格图标绘制 =================
-// 加载图片：普通路径失败时尝试走 AndroidApp.readAssetBase64 兜底
 function loadImageWithFallback(path, onOk, onErr) {
   const img = new Image();
   img.onload = () => onOk(img);
@@ -145,7 +157,6 @@ function loadImageWithFallback(path, onOk, onErr) {
   img.src = path;
 }
 
-// 预加载 4 套 PNG 图集，并刷新标题界面的预览小图标
 function preloadMasterTiles() {
   Object.keys(THEMES).forEach(key => {
     const t = THEMES[key];
@@ -161,7 +172,6 @@ function preloadMasterTiles() {
   });
 }
 
-// 从当前图集裁剪并绘制第 id 号图案到目标区域
 function drawTileIcon(targetCtx, id, x, y, w, h) {
   const theme = THEMES[currentTheme] || THEMES.pokemon;
   const img = themeImgs[currentTheme] || themeImgs.pokemon;
@@ -184,7 +194,6 @@ function drawTileIcon(targetCtx, id, x, y, w, h) {
   const drawW = Math.round(sw * scale), drawH = Math.round(sh * scale);
   const drawX = x + Math.round((w - drawW) / 2), drawY = y + Math.round((h - drawH) / 2);
 
-// 统一开启高质量平滑缩放（使 32×32 像素图与高清图都保持圆润顺滑）
   targetCtx.imageSmoothingEnabled = true;
   targetCtx.imageSmoothingQuality = 'high';
   targetCtx.drawImage(img, sx, sy, sw, sh, drawX, drawY, drawW, drawH);
@@ -198,7 +207,6 @@ let fxWasActive = false;
 let lastTimerScale = -1;
 let lastDynamicBgT = 0;
 
-// 使用 GPU scaleX 更新倒计时进度条，避免频繁布局重排
 function setTimerBarPct(pct) {
   const scale = Math.max(0, Math.min(1, pct / 100));
   if (Math.abs(scale - lastTimerScale) >= 0.0015 || scale === 0 || scale === 1) {
@@ -207,7 +215,6 @@ function setTimerBarPct(pct) {
   }
 }
 
-// 生成静态棋盘状态指纹：指纹未变时跳过底层重绘，节省电视 CPU
 function computeStaticBoardKey() {
   let h = (level * 31 + diffIdx) * 131 + (paused ? 1 : 0) * 7 + (gameOver ? 13 : 0) + (gameMode === 'infinite' ? 97 : 0);
   h = ((h * 31 + bgCanvasEl.width) * 31 + bgCanvasEl.height) | 0;
@@ -218,11 +225,11 @@ function computeStaticBoardKey() {
       h = ((h << 5) - h + gr[c] * 5 + sr[c]) | 0;
     }
   }
-  const selKey = selected ? `${selected.r},${selected.c}` : '-';
-  return `${h}|${currentTheme}|${selKey}|${!!themeImgs[currentTheme]}`;
+  const sel1 = selected ? `${selected.r},${selected.c}` : '-';
+  const sel2 = selectedP2 ? `${selectedP2.r},${selectedP2.c}` : '-';
+  return `${h}|${currentTheme}|${sel1}|${sel2}|${!!themeImgs[currentTheme]}`;
 }
 
-// 根据舞台剩余空间自适应计算单格尺寸并重置双层画布
 function resizeCanvas() {
   if (!inGame) return;
   const maxW = stageWrap.clientWidth - 252;
@@ -247,7 +254,6 @@ function resizeCanvas() {
   lastStaticKey = '';
 }
 
-// 绘制立体障碍石块
 function drawVectorStone(x, y, fw, fh) {
   drawCtx.save();
   const depth = Math.max(3, Math.floor(tileW * 0.07));
@@ -292,7 +298,6 @@ function drawVectorStone(x, y, fw, fh) {
   drawCtx.restore();
 }
 
-// 绘制神秘礼盒右上角红色蝴蝶结彩带
 function drawGiftRibbon(x, y, fw, fh) {
   drawCtx.save();
   const rSize = Math.max(15, Math.floor(fw * 0.36));
@@ -317,11 +322,17 @@ function drawGiftRibbon(x, y, fw, fh) {
   drawCtx.restore();
 }
 
-// 绘制单个立体方块（支持选中、透视闪烁、透明度与微颤偏移）
-function drawSingleTile(rPos, cPos, val, sval, isSel, isHintBlink, pal, waveScale = 1, alphaMod = 1, extraShake = { x: 0, y: 0 }) {
+// 绘制单个立体方块（支持 1P/2P 选中、透视闪烁、悬停上浮、透明度与微颤偏移）
+function drawSingleTile(rPos, cPos, val, sval, isSel, isHintBlink, pal, waveScale = 1, alphaMod = 1, extraShake = { x: 0, y: 0 }, opts = null) {
   if (waveScale <= 0 || alphaMod <= 0) return;
+  const isSel2P = !!(opts && opts.isSel2P);
+  const isHover = !!(opts && opts.isHover);
+  const hoverColor = (opts && opts.hoverColor) || '#ffff77';
+  const hoverWidth = (opts && opts.hoverWidth) || 2.5;
+
   const x = Math.round(offsetX + (cPos - 1) * tileW + extraShake.x);
-  const y = Math.round(offsetY + (rPos - 1) * tileH + extraShake.y);
+  let y = Math.round(offsetY + (rPos - 1) * tileH + extraShake.y);
+  if (isHover && !isSel && !isSel2P) y -= 2; // 悬停上浮 2px
 
   const depth = Math.max(3, Math.floor(tileW * 0.07));
   const fw = tileW - depth;
@@ -334,6 +345,11 @@ function drawSingleTile(rPos, cPos, val, sval, isSel, isHintBlink, pal, waveScal
 
   if (sval === 3) {
     drawVectorStone(x, y, fw, fh);
+    if (isHover) {
+      drawCtx.strokeStyle = hoverColor;
+      drawCtx.lineWidth = hoverWidth;
+      drawCtx.strokeRect(x + 1, y + 1, fw - 2, fh - 2);
+    }
     if (alphaMod < 1) drawCtx.restore();
     return;
   }
@@ -351,20 +367,33 @@ function drawSingleTile(rPos, cPos, val, sval, isSel, isHintBlink, pal, waveScal
 
   let faceColor = pal.face;
   if (sval === 1) faceColor = '#fff6b8';
-  drawCtx.fillStyle = isSel ? '#9a9a9a' : (isHintBlink ? hiBg : faceColor);
+  if (isSel) faceColor = '#9a9a9a';
+  else if (isSel2P) faceColor = '#7c8ba1';
+  else if (isHintBlink) faceColor = hiBg;
+
+  drawCtx.fillStyle = faceColor;
   drawCtx.fillRect(x, y, fw, fh);
 
   let strokeColor = '#ffffff';
   let strokeW = 2;
-  if (isHintBlink) {
+  if (isSel) { strokeColor = '#ff6600'; strokeW = 3; }
+  else if (isSel2P) { strokeColor = '#ff4fd8'; strokeW = 3; }
+  else if (isHintBlink) {
     strokeColor = eyePhase === 0 ? '#00ffff' : '#ffd700';
     strokeW = 3.5;
-  } else if (isSel) { strokeColor = '#ff6600'; strokeW = 3; }
+  }
+  else if (isHover) { strokeColor = hoverColor; strokeW = hoverWidth; }
   else if (sval === 1) { strokeColor = '#ffd700'; strokeW = 2.5; }
 
   drawCtx.strokeStyle = strokeColor;
   drawCtx.lineWidth = strokeW;
   drawCtx.strokeRect(x + 1, y + 1, fw - 2, fh - 2);
+
+  if (isHover && (isSel || isSel2P)) {
+    drawCtx.strokeStyle = hoverColor;
+    drawCtx.lineWidth = 2;
+    drawCtx.strokeRect(x + 4, y + 4, fw - 8, fh - 8);
+  }
 
   drawTileIcon(drawCtx, val, x, y, fw, fh);
 
@@ -385,7 +414,6 @@ function renderStaticBoard() {
   const { boardW, boardH } = ensureScaledBg();
   bgCtx.clearRect(0, 0, bgCanvasEl.width, bgCanvasEl.height);
 
-  // 暂停期间隐藏全部牌面防作弊
   if (paused && !gameOver) {
     bgCtx.fillStyle = '#0c1614';
     bgCtx.fillRect(offsetX, offsetY, boardW, boardH);
@@ -408,7 +436,8 @@ function renderStaticBoard() {
       const val = grid[r][c];
       if (val === 0) continue;
       const isSel = selected && selected.r === r && selected.c === c;
-      drawSingleTile(r, c, val, specialGrid[r][c], isSel, false, pal, 1);
+      const isSel2P = selectedP2 && selectedP2.r === r && selectedP2.c === c;
+      drawSingleTile(r, c, val, specialGrid[r][c], isSel, false, pal, 1, 1, { x: 0, y: 0 }, { isSel2P });
     }
   }
   lastStaticKey = computeStaticBoardKey();
@@ -459,6 +488,7 @@ function renderDynamicBgLayer() {
         }
 
         const isSel = selected && selected.r === r && selected.c === c;
+        const isSel2P = selectedP2 && selectedP2.r === r && selectedP2.c === c;
         let isHintBlink = false;
         let shake = { x: 0, y: 0 };
         if (isUrgent) {
@@ -488,7 +518,7 @@ function renderDynamicBgLayer() {
           }
         }
 
-        drawSingleTile(r, c, val, specialGrid[r][c], isSel, isHintBlink, pal, tileScale, alpha, shake);
+        drawSingleTile(r, c, val, specialGrid[r][c], isSel, isHintBlink, pal, tileScale, alpha, shake, { isSel2P });
 
         if (activeSkillAnim && activeSkillAnim.type === 'bomb') {
           const prog = (now - activeSkillAnim.startT) / activeSkillAnim.duration;
@@ -508,6 +538,7 @@ function renderDynamicBgLayer() {
   if (activeSkillAnim) {
     const elapsed = now - activeSkillAnim.startT;
     const progress = Math.min(1, elapsed / activeSkillAnim.duration);
+    const animPlayer = activeSkillAnim.player || 'p1';
 
     if (activeSkillAnim.type === 'match' && progress >= 1) {
       if (activeSkillAnim.undoSnap) undoStack.push(activeSkillAnim.undoSnap);
@@ -517,11 +548,17 @@ function renderDynamicBgLayer() {
       linkPath = null;
       activeSkillAnim = null;
       const lvFactor = (gameMode === 'infinite') ? (1 + level * 0.4) : (level + 1);
-      addScore(Math.round(50 * lvFactor), offsetX + (p2.c - 0.5) * tileW, offsetY + (p2.r - 0.5) * tileH, [{ text: '神奇魔棒', color: '#93c5fd' }]);
+      addScore(Math.round(50 * lvFactor), offsetX + (p2.c - 0.5) * tileW, offsetY + (p2.r - 0.5) * tileH, [{ text: '神奇魔棒', color: '#93c5fd' }], animPlayer);
       updateHUD();
       updateSkillUI();
       if (countRemaining() === 0) onLevelClear();
-      else runShiftWithAnimation(currentShiftMode, () => { checkDeadlock(); updateHUD(); updateSkillUI(); saveAutoProgress(); });
+      else runShiftWithAnimation(currentShiftMode, () => {
+        checkDeadlock();
+        if (typeof revalidateSelectionsAndCursor === 'function') revalidateSelectionsAndCursor();
+        updateHUD();
+        updateSkillUI();
+        saveAutoProgress();
+      });
     } else if (activeSkillAnim.type === 'bomb') {
       if (progress >= 0.4 && !activeSkillAnim.shattered) {
         activeSkillAnim.shattered = true;
@@ -545,11 +582,17 @@ function renderDynamicBgLayer() {
         const lastPt = activeSkillAnim.targets[0] || { r: 1, c: 1 };
         activeSkillAnim = null;
         const lvFactor = (gameMode === 'infinite') ? (1 + level * 0.4) : (level + 1);
-        addScore(Math.round(count * 25 * lvFactor), offsetX + (lastPt.c - 0.5) * tileW, offsetY + (lastPt.r - 0.5) * tileH, [{ text: '幸运炸弹', color: '#e5989b' }]);
+        addScore(Math.round(count * 25 * lvFactor), offsetX + (lastPt.c - 0.5) * tileW, offsetY + (lastPt.r - 0.5) * tileH, [{ text: '幸运炸弹', color: '#e5989b' }], animPlayer);
         updateHUD();
         updateSkillUI();
         if (countRemaining() === 0) onLevelClear();
-        else runShiftWithAnimation(currentShiftMode, () => { checkDeadlock(); updateHUD(); updateSkillUI(); saveAutoProgress(); });
+        else runShiftWithAnimation(currentShiftMode, () => {
+          checkDeadlock();
+          if (typeof revalidateSelectionsAndCursor === 'function') revalidateSelectionsAndCursor();
+          updateHUD();
+          updateSkillUI();
+          saveAutoProgress();
+        });
       }
     }
   }
@@ -560,15 +603,53 @@ function clearFxLayer() {
   fxWasActive = false;
 }
 
-// 渲染上层特效画布（透视提示闪烁、鼠标悬停黄框、消除折线、爆炸粒子、逐行加分飘字）
+function drawRemoteCrosshair(ctx, r, c) {
+  const depth = Math.max(3, Math.floor(tileW * 0.07));
+  const fw = tileW - depth;
+  const fh = tileH - depth;
+  const cx = Math.round(offsetX + (c - 1) * tileW + fw * 0.5);
+  const cy = Math.round(offsetY + (r - 1) * tileH + fh * 0.5) - 2;
+  const rad = Math.max(9, Math.min(fw, fh) * 0.28);
+
+  ctx.save();
+  ctx.lineCap = 'round';
+  ctx.strokeStyle = 'rgba(0, 0, 0, 0.85)';
+  ctx.lineWidth = 4.5;
+  ctx.beginPath();
+  ctx.arc(cx, cy, rad, 0, Math.PI * 2);
+  ctx.moveTo(cx, cy - rad - 5); ctx.lineTo(cx, cy - rad + 4);
+  ctx.moveTo(cx, cy + rad - 4); ctx.lineTo(cx, cy + rad + 5);
+  ctx.moveTo(cx - rad - 5, cy); ctx.lineTo(cx - rad + 4, cy);
+  ctx.moveTo(cx + rad - 4, cy); ctx.lineTo(cx + rad + 5, cy);
+  ctx.stroke();
+
+  ctx.strokeStyle = '#ff4d4f';
+  ctx.lineWidth = 2.4;
+  ctx.beginPath();
+  ctx.arc(cx, cy, rad, 0, Math.PI * 2);
+  ctx.moveTo(cx, cy - rad - 5); ctx.lineTo(cx, cy - rad + 4);
+  ctx.moveTo(cx, cy + rad - 4); ctx.lineTo(cx, cy + rad + 5);
+  ctx.moveTo(cx - rad - 5, cy); ctx.lineTo(cx - rad + 4, cy);
+  ctx.moveTo(cx + rad - 4, cy); ctx.lineTo(cx + rad + 5, cy);
+  ctx.stroke();
+
+  ctx.fillStyle = '#fde047';
+  ctx.beginPath();
+  ctx.arc(cx, cy, 3, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
+// 渲染上层特效画布（透视闪烁、1P/2P悬停上浮、消除折线、粒子、飘字）
 function renderFxLayer(dtStep, now) {
   fxCtx.clearRect(0, 0, fxCanvasEl.width, fxCanvasEl.height);
   if (paused && !gameOver) return;
 
+  const pal = getTilePalette(diffIdx, level);
+
   if (hintPair && !activeShiftTiles) {
     const a = hintPair[0], b = hintPair[1];
     if (grid[a.r] && grid[a.r][a.c] > 0 && grid[b.r] && grid[b.r][b.c] > 0 && grid[a.r][a.c] === grid[b.r][b.c]) {
-      const pal = getTilePalette(diffIdx, level);
       drawCtx = fxCtx;
       drawSingleTile(a.r, a.c, grid[a.r][a.c], specialGrid[a.r][a.c], false, true, pal, 1);
       drawSingleTile(b.r, b.c, grid[b.r][b.c], specialGrid[b.r][b.c], false, true, pal, 1);
@@ -576,17 +657,45 @@ function renderFxLayer(dtStep, now) {
     }
   }
 
-  if (!activeShiftTiles && hoverTile.r >= 1 && hoverTile.r <= rows && hoverTile.c >= 1 && hoverTile.c <= cols &&
-      grid[hoverTile.r] && grid[hoverTile.r][hoverTile.c] > 0 && specialGrid[hoverTile.r][hoverTile.c] !== 3) {
-    const isSelHover = selected && selected.r === hoverTile.r && selected.c === hoverTile.c;
-    if (!isSelHover) {
-      const depth = Math.max(3, Math.floor(tileW * 0.07));
-      const hx = Math.round(offsetX + (hoverTile.c - 1) * tileW);
-      const hy = Math.round(offsetY + (hoverTile.r - 1) * tileH);
-      fxCtx.strokeStyle = '#ffff77';
-      fxCtx.lineWidth = 2.5;
-      fxCtx.strokeRect(hx + 1, hy + 1, tileW - depth - 2, tileH - depth - 2);
+  const hasH1 = !activeShiftTiles && hoverTile.r >= 1 && hoverTile.r <= rows && hoverTile.c >= 1 && hoverTile.c <= cols &&
+                grid[hoverTile.r] && grid[hoverTile.r][hoverTile.c] > 0 && specialGrid[hoverTile.r][hoverTile.c] !== 3;
+  const hasH2 = !activeShiftTiles && remoteActive && remoteFocusZone === 'board' &&
+                remoteCursor.r >= 1 && remoteCursor.r <= rows && remoteCursor.c >= 1 && remoteCursor.c <= cols &&
+                grid[remoteCursor.r] && grid[remoteCursor.r][remoteCursor.c] > 0;
+
+  if (hasH1) {
+    const r = hoverTile.r, c = hoverTile.c;
+    const isSel1 = !!(selected && selected.r === r && selected.c === c);
+    const isSel2 = !!(selectedP2 && selectedP2.r === r && selectedP2.c === c);
+    if (!isSel1) {
+      drawCtx = fxCtx;
+      drawSingleTile(r, c, grid[r][c], specialGrid[r][c], isSel1, false, pal, 1, 1, { x: 0, y: 0 }, {
+        isSel2P: isSel2, isHover: true, hoverColor: '#ffff77', hoverWidth: 2.5
+      });
+      drawCtx = bgCtx;
     }
+  }
+
+  if (hasH2) {
+    const r = remoteCursor.r, c = remoteCursor.c;
+    const isSel1 = !!(selected && selected.r === r && selected.c === c);
+    const isSel2 = !!(selectedP2 && selectedP2.r === r && selectedP2.c === c);
+    const sameAs1P = hasH1 && hoverTile.r === r && hoverTile.c === c;
+    drawCtx = fxCtx;
+    if (sameAs1P && !isSel1 && !isSel2) {
+      const depth = Math.max(3, Math.floor(tileW * 0.07));
+      const hx = Math.round(offsetX + (c - 1) * tileW);
+      const hy = Math.round(offsetY + (r - 1) * tileH) - 2;
+      fxCtx.strokeStyle = '#00e5ff';
+      fxCtx.lineWidth = 2.5;
+      fxCtx.strokeRect(hx + 4, hy + 4, tileW - depth - 8, tileH - depth - 8);
+    } else {
+      drawSingleTile(r, c, grid[r][c], specialGrid[r][c], isSel1, false, pal, 1, 1, { x: 0, y: 0 }, {
+        isSel2P: isSel2, isHover: true, hoverColor: '#00e5ff', hoverWidth: 3
+      });
+    }
+    if (bombModeP2) drawRemoteCrosshair(fxCtx, r, c);
+    drawCtx = bgCtx;
   }
 
   if (linkPath && linkPath.length >= 2) {
@@ -625,7 +734,6 @@ function renderFxLayer(dtStep, now) {
       const ft = floatingTexts[i];
       ft.y += ft.vy * dtStep;
 
-      // 还没到出现时间，先不绘制（但位置同步上浮，保持整组行距整齐）
       if (ft.wait > 0) {
         ft.wait -= dtStep;
         continue;
@@ -697,7 +805,10 @@ function gameLoop(now) {
     const hasHint = !!(hintPair && grid[hintPair[0].r] && grid[hintPair[0].r][hintPair[0].c] > 0 && grid[hintPair[1].r][hintPair[1].c] > 0);
     const hasHover = !activeShiftTiles && hoverTile.r >= 1 && hoverTile.r <= rows && hoverTile.c >= 1 && hoverTile.c <= cols &&
                      grid[hoverTile.r] && grid[hoverTile.r][hoverTile.c] > 0 && specialGrid[hoverTile.r][hoverTile.c] !== 3;
-    const hasFx = hasHint || hasHover || !!linkPath || particles.length > 0 || floatingTexts.length > 0;
+    const hasHover2P = !activeShiftTiles && remoteActive && remoteFocusZone === 'board' &&
+                       remoteCursor.r >= 1 && remoteCursor.r <= rows && remoteCursor.c >= 1 && remoteCursor.c <= cols &&
+                       grid[remoteCursor.r] && grid[remoteCursor.r][remoteCursor.c] > 0;
+    const hasFx = hasHint || hasHover || hasHover2P || !!linkPath || particles.length > 0 || floatingTexts.length > 0;
 
     if (hasFx) {
       if (now - lastFxRenderT >= 32) {

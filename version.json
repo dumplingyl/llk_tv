@@ -1,6 +1,6 @@
 {
-    "versionName":  "1.0.8",
-    "buildCode":  8,
+    "versionName":  "1.0.9",
+    "buildCode":  9,
     "minApkCode":  1,
     "note":  "优化与更新",
     "files":  {
@@ -89,16 +89,16 @@
                                                  "size":  32136
                                              },
                   "css/game.css":  {
-                                       "sha256":  "74408d424e504c76de794d51b838f86b8e83da42b97107dc0c26449bf12075cc",
-                                       "size":  11821
+                                       "sha256":  "5d7c7dd95b497d989db994ad79730d0f25edb9fd17ab9793016f30c72857d546",
+                                       "size":  13047
                                    },
                   "css/title.css":  {
-                                        "sha256":  "8963bff546208823e4408cc75ed57bab9a3a0ed00c9bed2c2d89568384be6f37",
-                                        "size":  8443
+                                        "sha256":  "dcae3fc7e72f969939a529c613e56745ee9a4ccd49d436eb111a597a466526ab",
+                                        "size":  8851
                                     },
                   "index.html":  {
-                                     "sha256":  "9854667862457e0981f3b8b69597f108bd5688c938e351ffa2a1931b36afc954",
-                                     "size":  16837
+                                     "sha256":  "a6e359d1032d4b5c7cecd65e102fb6a80ea13e7d20cdc42e35ebc2ffc7c1197f",
+                                     "size":  16863
                                  },
                   "js/bg.js":  {
                                    "sha256":  "abc876bed33940e2417559000faf9a02da60f1ce4f35a29164d4a0465e12ae76",
@@ -117,28 +117,28 @@
                                       "size":  13622
                                   },
                   "js/config.js":  {
-                                       "sha256":  "9690bef7e35f0602fcfd9b74d5d356b0ed671ce78ba36146310fd9638aac6aac",
-                                       "size":  5173
+                                       "sha256":  "993b0b3cdde8ebe0516d85a10f7bad32ec8a3152c8cdc6565d0596585dd88d39",
+                                       "size":  5612
                                    },
                   "js/debug.js":  {
                                       "sha256":  "d58b7513520350495e771ef59896bdf5e5e05ed325ba843f88a9933f221b2de1",
                                       "size":  3687
                                   },
                   "js/game.js":  {
-                                     "sha256":  "41ba8ac4c0debb562ddd5d21912c4f05d95a02f5da4461aab1856d45a6255497",
-                                     "size":  28318
+                                     "sha256":  "7ccbe54ce7a881cb5789aeaa9769980326ccb78d656ed174f0d888d335f734bb",
+                                     "size":  31940
                                  },
                   "js/input.js":  {
-                                      "sha256":  "902d97d85793db63e06ada333a1011dbf8a4de90f1c4fbe83b9b4b1367f115bc",
-                                      "size":  9059
+                                      "sha256":  "d647b2c19cc02a3ab05e84e5f2369796c5497f8630c3576ea9d6271ea783f5de",
+                                      "size":  21689
                                   },
                   "js/main.js":  {
                                      "sha256":  "7afd356e9a13ed7308c5d819065760da889c0403f6985d39beb0ec7d059cbc85",
                                      "size":  2123
                                  },
                   "js/render.js":  {
-                                       "sha256":  "cc2d865056980c476579a4c336e8e705c995e99dacc7c59f078b8a2cd19924ac",
-                                       "size":  26047
+                                       "sha256":  "6273d169058e861393eb6f99e83f135ebc424c80a5c137098cb5efa1ace0abfa",
+                                       "size":  29952
                                    },
                   "js/sfx.js":  {
                                     "sha256":  "1902bd57956cdbe5c4355a1ebf1d80f3ad5641379d13f3a1318cbf7b39925dc5",

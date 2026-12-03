@@ -315,3 +315,13 @@ body.mode-infinite #ota-progress-fill {
   text-align: center;
   word-break: break-all;
 }
+
+/* ================= 遥控器按钮焦点框（电光青） ================= */
+body.remote-mode .mode-card-btn.remote-focus,
+body.remote-mode .choice-btn.remote-focus,
+body.remote-mode .big-action.remote-focus,
+body.remote-mode #btn-ota-update.remote-focus {
+  border-color: #22d3ee !important;
+  box-shadow: 0 0 0 3px #22d3ee, 0 0 16px rgba(34, 211, 238, 0.72) !important;
+  filter: brightness(1.16);
+}

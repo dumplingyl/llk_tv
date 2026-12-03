@@ -471,3 +471,43 @@ body.mode-infinite #toast {
   border-color: rgba(107, 199, 204, 0.75);
   color: #dff6fa;
 }
+
+/* 底部 2P 专属飘条提示（霓虹粉文字 + 电光青边框） */
+#toast-p2 {
+  position: fixed;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(12, 18, 34, 0.72);
+  border: 1.5px solid rgba(34, 211, 238, 0.80);
+  color: #ff8af0;
+  font-weight: 800;
+  font-size: 22px;
+  padding: 7px 30px;
+  border-radius: 20px;
+  display: none;
+  z-index: 120;
+  pointer-events: none;
+  white-space: nowrap;
+  text-shadow: 0 2px 5px rgba(0, 0, 0, 0.95);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+}
+
+/* ================= 2P 遥控器聚焦框与独立炸弹状态 ================= */
+body.remote-mode .side-ctrl-btn.remote-focus,
+body.remote-mode .floating-skill-btn.remote-focus,
+body.remote-mode .btn.remote-focus {
+  border-color: #22d3ee !important;
+  box-shadow: 0 0 0 3px #22d3ee, 0 0 16px rgba(34, 211, 238, 0.75) !important;
+  filter: brightness(1.18);
+}
+
+.floating-skill-btn.active-target-p2 {
+  border-color: #ff4fd8 !important;
+  background: rgba(68, 18, 62, 0.92) !important;
+  box-shadow: 0 0 14px rgba(255, 79, 216, 0.7);
+}
+.floating-skill-btn.active-target.active-target-p2 {
+  border-color: #fbbf24 !important;
+  box-shadow: 0 0 0 2px #ff4fd8, 0 0 16px rgba(255, 79, 216, 0.75);
+}

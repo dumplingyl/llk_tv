@@ -117,7 +117,6 @@ let selected = null;
 let hintPair = null;
 let linkPath = null;
 let linkAnimating = false;
-let pendingTileClick = null;
 let shiftAnimToken = 0;
 let activeShiftTiles = null;
 let activeShiftEase = 1;
@@ -144,3 +143,18 @@ const timerBarEl = document.getElementById('timer-bar');
 
 // 棋盘当前格子像素尺寸与边距偏移
 let tileW = 70, tileH = 74, offsetX = 44, offsetY = 46;
+
+// ================= 1P(鼠标) / 2P(遥控器) 独立状态 =================
+let selectedP2 = null;
+let bombModeP1 = false;
+let bombModeP2 = false;
+let pendingTileClickP1 = null;
+let pendingTileClickP2 = null;
+
+let remoteCursor = { r: -1, c: -1 };
+let remoteActive = false;       // 2P 遥控器是否激活
+let remoteFocusZone = 'board';  // 'board' | 'right' | 'left'
+let remoteSkillIdx = 0;
+let remoteLeftIdx = 0;
+let p1LastActiveAt = 0;
+let p2LastActiveAt = 0;
