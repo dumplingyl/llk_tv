@@ -1,12 +1,21 @@
-// ================= 安卓电视鼠标防重与原生坐标直通 =================
-// 注：专门解决酷开电视京东 OS 下右半屏鼠标事件可能丢失的问题，请勿改动各时间窗口阈值
+// ================= 安卓电视鼠标直通 + 平板触屏精准响应 =================
+// 注：电视鼠标右半屏兜底阈值请勿随意改动；触屏设备优先走 touchstart 精准坐标
 let lastJsInputAt = 0;
 let lastNativeTriggerAt = 0;
 let lastNativeCanvasAt = 0;
+let touchActive = false;
+let lastTouchEndAt = 0;
 
 function findButton(el) {
   while (el && el.tagName !== 'BUTTON') el = el.parentNode;
   return (el && el.tagName === 'BUTTON') ? el : null;
+}
+
+function isInteractiveScrollOrSelect(el) {
+  if (!el) return false;
+  if (el.tagName === 'SELECT' || el.tagName === 'OPTION' || el.tagName === 'INPUT') return true;
+  if (el.closest && el.closest('#rank-list')) return true;
+  return false;
 }
 
 // 通过视觉坐标兜底命中按钮（应对 WebView elementFromPoint 偏移或右半屏失灵）
@@ -42,12 +51,58 @@ function getActiveModalScope(targetEl) {
   return hitModal || openModals[openModals.length - 1];
 }
 
-// 接收 MainActivity.java dispatchTouchEvent / dispatchGenericMotionEvent 传来的比例坐标
+// 平板触屏：在 touchstart 瞬间直接用精准 clientX/clientY 处理，不走带延迟的 onNativePress
+document.addEventListener('touchstart', (e) => {
+  lastJsInputAt = Date.now();
+  touchActive = true;
+  if (!e.changedTouches || e.changedTouches.length === 0) return;
+  if (e.touches && e.touches.length > 1) return; // 忽略多指误触
+
+  const t = e.changedTouches[0];
+  const cx = t.clientX;
+  const cy = t.clientY;
+  const target = document.elementFromPoint(cx, cy) || e.target;
+
+  if (isInteractiveScrollOrSelect(target)) return;
+  if (e.cancelable) e.preventDefault();
+
+  const modalScope = getActiveModalScope(target);
+  if (modalScope) {
+    let btn = findButton(target);
+    if (!btn) btn = findVisibleButtonByPos(cx, cy);
+    if (btn && modalScope.contains(btn)) {
+      triggerButtonOnce(btn, e);
+    }
+    return;
+  }
+
+  if (target === bgCanvasEl) {
+    lastNativeCanvasAt = Date.now();
+    markCanvasMouseDown();
+    triggerCanvasAt(cx, cy);
+    return;
+  }
+
+  let btn = findButton(target);
+  if (!btn) btn = findVisibleButtonByPos(cx, cy);
+  if (btn) triggerButtonOnce(btn, e);
+}, { passive: false, capture: true });
+
+function onTouchFinish() {
+  touchActive = false;
+  lastTouchEndAt = Date.now();
+  lastJsInputAt = Date.now();
+}
+document.addEventListener('touchend', onTouchFinish, { passive: true, capture: true });
+document.addEventListener('touchcancel', onTouchFinish, { passive: true, capture: true });
+
+// 接收 MainActivity.java 传来的原生比例坐标（专用于电视鼠标右半屏兜底）
 window.onNativePress = function(kind, rx, ry) {
   const now0 = Date.now();
   if (now0 - lastNativeTriggerAt < 150) return;
   lastNativeTriggerAt = now0;
   setTimeout(() => {
+    if (touchActive || (Date.now() - lastTouchEndAt < 450)) return;
     if (Date.now() - lastJsInputAt > 95) {
       lastJsInputAt = Date.now();
       const cx = rx * window.innerWidth;
@@ -77,8 +132,15 @@ window.onNativePress = function(kind, rx, ry) {
   }, 70);
 };
 
-// 全局捕获 mousedown，加速按钮响应并屏蔽弹窗外点击
+// 全局捕获 mousedown，加速鼠标按钮响应并屏蔽弹窗外点击
 document.addEventListener('mousedown', (e) => {
+  if (touchActive || (Date.now() - lastTouchEndAt < 450)) {
+    if (!isInteractiveScrollOrSelect(e.target)) {
+      e.stopImmediatePropagation();
+      e.preventDefault();
+    }
+    return;
+  }
   lastJsInputAt = Date.now();
   if (e.button !== 0) return;
 
@@ -109,6 +171,13 @@ document.addEventListener('mousedown', (e) => {
 
 // 全局捕获 click，拦截已被 mousedown 或原生直通处理过的重复点击
 document.addEventListener('click', (e) => {
+  if (touchActive || (Date.now() - lastTouchEndAt < 450)) {
+    if (!isInteractiveScrollOrSelect(e.target)) {
+      e.stopImmediatePropagation();
+      e.preventDefault();
+    }
+    return;
+  }
   lastJsInputAt = Date.now();
 
   const modalScope = getActiveModalScope(e.target);
@@ -161,12 +230,14 @@ function triggerCanvasAt(clientX, clientY) {
 }
 
 bgCanvasEl.addEventListener('mousedown', (e) => {
+  if (touchActive || (Date.now() - lastTouchEndAt < 450)) return;
   if (e.button !== 0) return;
   markCanvasMouseDown();
   triggerCanvasAt(e.clientX, e.clientY);
 });
 
 bgCanvasEl.addEventListener('click', (e) => {
+  if (touchActive || (Date.now() - lastTouchEndAt < 450)) return;
   if (canvasMouseDownHandled) {
     canvasMouseDownHandled = false;
     clearTimeout(canvasMouseDownTimer);
@@ -177,6 +248,7 @@ bgCanvasEl.addEventListener('click', (e) => {
 
 bgCanvasEl.addEventListener('mousemove', (e) => {
   if (!inGame || paused || gameOver) return;
+  if (touchActive || (Date.now() - lastTouchEndAt < 450)) return;
   const rect = bgCanvasEl.getBoundingClientRect();
   const x = (e.clientX - rect.left) * (bgCanvasEl.width / rect.width) - offsetX;
   const y = (e.clientY - rect.top) * (bgCanvasEl.height / rect.height) - offsetY;

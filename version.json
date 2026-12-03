@@ -1,6 +1,6 @@
 {
-    "versionName":  "1.0.7",
-    "buildCode":  7,
+    "versionName":  "1.0.8",
+    "buildCode":  8,
     "minApkCode":  1,
     "note":  "优化与更新",
     "files":  {
@@ -89,8 +89,8 @@
                                                  "size":  32136
                                              },
                   "css/game.css":  {
-                                       "sha256":  "3e0671777869e5faceea2662db3787a82c6b707f935c22f6640efce6cb4eb29e",
-                                       "size":  11775
+                                       "sha256":  "74408d424e504c76de794d51b838f86b8e83da42b97107dc0c26449bf12075cc",
+                                       "size":  11821
                                    },
                   "css/title.css":  {
                                         "sha256":  "8963bff546208823e4408cc75ed57bab9a3a0ed00c9bed2c2d89568384be6f37",
@@ -129,8 +129,8 @@
                                      "size":  28318
                                  },
                   "js/input.js":  {
-                                      "sha256":  "7f53ca01745df012f3e8a15e198dedb9b74cb9357e6b808168298e741e0e778d",
-                                      "size":  6678
+                                      "sha256":  "902d97d85793db63e06ada333a1011dbf8a4de90f1c4fbe83b9b4b1367f115bc",
+                                      "size":  9059
                                   },
                   "js/main.js":  {
                                      "sha256":  "7afd356e9a13ed7308c5d819065760da889c0403f6985d39beb0ec7d059cbc85",

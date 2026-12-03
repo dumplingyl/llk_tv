@@ -107,8 +107,12 @@ body.mode-infinite #timer-bar {
   position: relative;
   display: block;
   line-height: 0;
+  touch-action: none;
 }
-#board-bg { display: block; }
+#board-bg {
+  display: block;
+  touch-action: none;
+}
 #board-fx {
   position: absolute;
   inset: 0;
