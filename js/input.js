@@ -309,6 +309,70 @@ function getVisibleButtons(containerSelector) {
   return res;
 }
 
+function getTitleRows() {
+  const rowsList = [];
+  const otaBtn = document.getElementById('btn-ota-update');
+  if (otaBtn && window.getComputedStyle(otaBtn).display !== 'none') {
+    rowsList.push([otaBtn]);
+  }
+  const selectors = [
+    '.mode-switch-row button',
+    '#title-diff-opts button',
+    '#title-time-opts button',
+    '#title-theme-opts button',
+    '#title-cursor-opts button',
+    '#title-audio-opts button',
+    '.title-actions button'
+  ];
+  for (let i = 0; i < selectors.length; i++) {
+    const list = Array.from(document.querySelectorAll('#title-screen ' + selectors[i])).filter(b => {
+      const st = window.getComputedStyle(b);
+      return st.display !== 'none' && st.visibility !== 'hidden';
+    });
+    if (list.length) rowsList.push(list);
+  }
+  return rowsList;
+}
+
+function moveTitleFocus(dir) {
+  const rowsList = getTitleRows();
+  if (!rowsList.length) return;
+  let rIdx = -1, cIdx = -1;
+  for (let r = 0; r < rowsList.length; r++) {
+    const idx = rowsList[r].indexOf(remoteFocusedEl);
+    if (idx !== -1) { rIdx = r; cIdx = idx; break; }
+  }
+  if (rIdx === -1) {
+    const startBtn = document.querySelector('#title-screen .big-start');
+    setRemoteFocusedEl(startBtn || rowsList[0][0]);
+    return;
+  }
+
+  if (dir === 'left') {
+    if (cIdx > 0) setRemoteFocusedEl(rowsList[rIdx][cIdx - 1]);
+    return;
+  }
+  if (dir === 'right') {
+    if (cIdx < rowsList[rIdx].length - 1) setRemoteFocusedEl(rowsList[rIdx][cIdx + 1]);
+    return;
+  }
+
+  const nextR = (dir === 'up') ? (rIdx - 1) : (rIdx + 1);
+  if (nextR < 0 || nextR >= rowsList.length) return;
+
+  const curRect = remoteFocusedEl.getBoundingClientRect();
+  const curCx = curRect.left + curRect.width * 0.5;
+  const targetRow = rowsList[nextR];
+  let best = targetRow[0];
+  let bestDist = Infinity;
+  for (let i = 0; i < targetRow.length; i++) {
+    const tr = targetRow[i].getBoundingClientRect();
+    const d = Math.abs((tr.left + tr.width * 0.5) - curCx);
+    if (d < bestDist) { bestDist = d; best = targetRow[i]; }
+  }
+  setRemoteFocusedEl(best);
+}
+
 function findNextBtnSpatial(buttons, curBtn, dir) {
   if (!buttons.length) return null;
   if (!curBtn || buttons.indexOf(curBtn) === -1) return buttons[0];
@@ -477,11 +541,37 @@ function moveRemoteOnBoard(dir) {
       }
       if (bestC !== -1) { remoteCursor = { r: rr, c: bestC }; lastFxRenderT = 0; return; }
     }
+    // 到达最下边缘 -> 环绕跳到最上边缘（优先同列）
+    for (let rr = 1; rr <= r; rr++) {
+      if (isTileCellOccupied(rr, c)) { remoteCursor = { r: rr, c }; lastFxRenderT = 0; return; }
+    }
+    for (let rr = 1; rr <= rows; rr++) {
+      let bestC = -1, bestDist = Infinity;
+      for (let cc = 1; cc <= cols; cc++) {
+        if (isTileCellOccupied(rr, cc) && Math.abs(cc - c) < bestDist) {
+          bestDist = Math.abs(cc - c); bestC = cc;
+        }
+      }
+      if (bestC !== -1) { remoteCursor = { r: rr, c: bestC }; lastFxRenderT = 0; return; }
+    }
   } else if (dir === 'up') {
     for (let rr = r - 1; rr >= 1; rr--) {
       if (isTileCellOccupied(rr, c)) { remoteCursor = { r: rr, c }; lastFxRenderT = 0; return; }
     }
     for (let rr = r - 1; rr >= 1; rr--) {
+      let bestC = -1, bestDist = Infinity;
+      for (let cc = 1; cc <= cols; cc++) {
+        if (isTileCellOccupied(rr, cc) && Math.abs(cc - c) < bestDist) {
+          bestDist = Math.abs(cc - c); bestC = cc;
+        }
+      }
+      if (bestC !== -1) { remoteCursor = { r: rr, c: bestC }; lastFxRenderT = 0; return; }
+    }
+    // 到达最上边缘 -> 环绕跳到最下边缘（优先同列）
+    for (let rr = rows; rr >= r; rr--) {
+      if (isTileCellOccupied(rr, c)) { remoteCursor = { r: rr, c }; lastFxRenderT = 0; return; }
+    }
+    for (let rr = rows; rr >= 1; rr--) {
       let bestC = -1, bestDist = Infinity;
       for (let cc = 1; cc <= cols; cc++) {
         if (isTileCellOccupied(rr, cc) && Math.abs(cc - c) < bestDist) {
@@ -534,7 +624,7 @@ window.onRemoteKey = function(key, isRepeat) {
         if (inGame && !paused && !getActiveModalScope(null)) enterRemoteZone('board');
       }, 20);
     } else if (key === 'left' || key === 'right' || key === 'up' || key === 'down') {
-      setRemoteFocusedEl(findNextBtnSpatial(modalBtns, remoteFocusedEl, key));
+      moveTitleFocus(key);
     }
     return;
   }
@@ -586,8 +676,13 @@ window.onRemoteKey = function(key, isRepeat) {
     return;
   }
 
-  // 返回键：只在左侧菜单栏内循环移动，不跳回棋盘（双人同在时禁用）
+  // 返回键：炸弹瞄准中优先取消炸弹；否则只在左侧菜单栏内循环（双人同在时禁用）
   if (key === 'back') {
+    if (bombModeP2) {
+      setBombMode(false, 'p2');
+      showToast('已取消炸弹瞄准', 'p2');
+      return;
+    }
     if (isCoopBothActive()) return;
     const leftList = getVisibleLeftButtons();
     if (!leftList.length) return;
