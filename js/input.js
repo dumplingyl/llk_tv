@@ -655,7 +655,7 @@ window.onRemoteKey = function(key, isRepeat) {
       triggerButtonOnce(remoteFocusedEl);
       if (inGame) enterRemoteZone('board');
     } else if (key === 'left' || key === 'right' || key === 'up' || key === 'down') {
-      setRemoteFocusedEl(findNextBtnSpatial(titleBtns, remoteFocusedEl, key));
+      moveTitleFocus(key);
     }
     return;
   }
