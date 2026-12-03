@@ -122,36 +122,61 @@ body.mode-infinite #timer-bar {
   transform: translateY(-50%);
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  align-items: center;
+  gap: 14px;
   z-index: 30;
 }
 .side-ctrl-btn {
+  position: relative;
   width: min(100px, 14.2vh);
   height: min(100px, 14.2vh);
+  background: transparent;
   border-radius: 16px;
-  border: 2.5px solid;
-  color: #f8fafc;
-  font-size: clamp(20px, 2.8vh, 26px);
-  font-weight: 900;
-  letter-spacing: 2px;
+  border: 2.5px solid #356e52;
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  cursor: pointer;
+  box-shadow: none;
+  transition: border-color 0.2s, filter 0.15s;
+}
+.side-ctrl-btn > * {
+  pointer-events: none;
+}
+.side-ctrl-btn:hover,
+.side-ctrl-btn:focus {
+  filter: brightness(1.25);
+  outline: none;
+}
+
+.s-ctrl-icon {
+  line-height: 1;
   display: flex;
   align-items: center;
   justify-content: center;
-  cursor: pointer;
-  box-shadow: 0 6px 18px rgba(0,0,0,0.58);
-  transition: filter 0.15s;
-  text-shadow: 0 2px 4px rgba(0,0,0,0.75);
 }
-.side-ctrl-btn:hover { filter: brightness(1.16); }
+.s-ctrl-name {
+  font-size: 13px;
+  font-weight: bold;
+  color: #e9e4c5;
+  white-space: nowrap;
+}
+body.mode-infinite .s-ctrl-name {
+  color: #d8ecf8;
+}
 
-.side-ctrl-btn.ctrl-pause { background: rgba(21, 82, 54, 0.90); border-color: #569e76; color: #e2f5ea; }
-.side-ctrl-btn.ctrl-bgm   { background: rgba(98, 76, 20, 0.90); border-color: #c7a64a; color: #fef3c7; }
-.side-ctrl-btn.ctrl-exit  { background: rgba(92, 36, 32, 0.90); border-color: #b86058; color: #fee2e2; }
+/* 经典模式左侧 3 按钮圆角边框色 */
+.side-ctrl-btn.ctrl-bgm   { border-color: #c7a64a; }
+.side-ctrl-btn.ctrl-pause { border-color: #569e76; }
+.side-ctrl-btn.ctrl-exit  { border-color: #b86058; }
 
-/* 无限模式左侧 3 按钮：海蓝暂停 / 冰青换曲 / 红色系退出 */
-body.mode-infinite .side-ctrl-btn.ctrl-pause { background: rgba(20, 72, 114, 0.90); border-color: #60a2d8; color: #e0f2fe; }
-body.mode-infinite .side-ctrl-btn.ctrl-bgm   { background: rgba(18, 84, 90, 0.90);  border-color: #5ab8bd; color: #d8f7f5; }
-body.mode-infinite .side-ctrl-btn.ctrl-exit  { background: rgba(98, 34, 38, 0.90);  border-color: #c4686e; color: #fee2e2; }
+/* 无限模式左侧 3 按钮圆角边框色 */
+body.mode-infinite .side-ctrl-btn.ctrl-bgm   { border-color: #5ab8bd; }
+body.mode-infinite .side-ctrl-btn.ctrl-pause { border-color: #60a2d8; }
+body.mode-infinite .side-ctrl-btn.ctrl-exit  { border-color: #c4686e; }
 
 /* 右侧技能按钮组 */
 #right-skills {

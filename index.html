@@ -118,9 +118,43 @@
   <div id="main-body">
     <!-- 左侧控制栏 -->
     <div id="left-controls">
-      <button class="side-ctrl-btn ctrl-pause" onclick="playSFX('pause'); togglePause()">暂停</button>
-      <button class="side-ctrl-btn ctrl-bgm" id="btn-switch-bgm" onclick="switchMusicInGame()">换曲</button>
-      <button class="side-ctrl-btn ctrl-exit" onclick="playSFX('exit'); confirmExitToTitle()">退出</button>
+      <!-- 1. 切换音乐 -->
+      <button class="side-ctrl-btn ctrl-bgm" id="btn-switch-bgm" onclick="switchMusicInGame()">
+        <span class="s-ctrl-icon">
+          <svg width="36" height="36" viewBox="0 0 48 48">
+            <path d="M20 33 L20 12 L38 8 L38 29" fill="none" stroke="#fbbf24" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M20 12 L38 8 L38 14.5 L20 18.5 Z" fill="#fbbf24"/>
+            <ellipse cx="15" cy="34" rx="5.8" ry="4.4" transform="rotate(-18 15 34)" fill="#fde047" stroke="#f59e0b" stroke-width="1.5"/>
+            <ellipse cx="33" cy="30" rx="5.8" ry="4.4" transform="rotate(-18 33 30)" fill="#fde047" stroke="#f59e0b" stroke-width="1.5"/>
+          </svg>
+        </span>
+        <span class="s-ctrl-name">切换音乐</span>
+      </button>
+
+      <!-- 2. 暂停游戏 -->
+      <button class="side-ctrl-btn ctrl-pause" onclick="playSFX('pause'); togglePause()">
+        <span class="s-ctrl-icon">
+          <svg width="36" height="36" viewBox="0 0 48 48">
+            <circle cx="24" cy="24" r="17" fill="none" stroke="#6ee7b7" stroke-width="2.8"/>
+            <rect x="17" y="15.5" width="4.8" height="17" rx="2.4" fill="#ecfdf5"/>
+            <rect x="26.2" y="15.5" width="4.8" height="17" rx="2.4" fill="#ecfdf5"/>
+          </svg>
+        </span>
+        <span class="s-ctrl-name">暂停游戏</span>
+      </button>
+
+      <!-- 3. 退出游戏 -->
+      <button class="side-ctrl-btn ctrl-exit" onclick="playSFX('exit'); confirmExitToTitle()">
+        <span class="s-ctrl-icon">
+          <svg width="36" height="36" viewBox="0 0 48 48">
+            <path d="M26 10 H12 A2 2 0 0 0 10 12 V36 A2 2 0 0 0 12 38 H26" fill="none" stroke="#fca5a5" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M13 12 L22 15 V33 L13 36 Z" fill="rgba(252, 165, 165, 0.22)" stroke="#fecaca" stroke-width="2" stroke-linejoin="round"/>
+            <circle cx="19.5" cy="24" r="1.4" fill="#fde047"/>
+            <path d="M24 24 H39 M33 18 L39 24 L33 30" fill="none" stroke="#ff6b6b" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span class="s-ctrl-name">退出游戏</span>
+      </button>
     </div>
 
     <!-- 中央双层画布棋盘（bg 负责方块静态/滑动，fx 负责连线/提示/粒子飘字） -->
