@@ -1,0 +1,152 @@
+{
+    "versionName":  "1.0.2",
+    "buildCode":  2,
+    "minApkCode":  1,
+    "note":  "优化与更新",
+    "files":  {
+                  "assets/fruit.png":  {
+                                           "sha256":  "03a4c51fdf25ddde96a6244918715d016cd10666880c341896a190302b566304",
+                                           "size":  806206
+                                       },
+                  "assets/jp.png":  {
+                                        "sha256":  "bae6e3c149f490b929ba781707d01bdf2e679c136cf65882db92b1a1a1cb21dc",
+                                        "size":  24808
+                                    },
+                  "assets/pokemon.png":  {
+                                             "sha256":  "e78aa55ed694885bd83f48977f0f7b8e8413ec32d14dd6dc56bae2256907354b",
+                                             "size":  43045
+                                         },
+                  "assets/pokemon_hd.png":  {
+                                                "sha256":  "4ab2d2e7cf8045fac18535dd35637d887e804ca3edd623d86999cfa3e7f3ca4f",
+                                                "size":  867354
+                                            },
+                  "assets/sounds/bad.wav":  {
+                                                "sha256":  "ea38bfe2e4eb911de8127823726aa7af7c1f8dca3524e732a78e6db891bbc6c5",
+                                                "size":  2888
+                                            },
+                  "assets/sounds/bomb.wav":  {
+                                                 "sha256":  "4ecbd8d4bcd73d49e5a7d68f3e0074f4f9a8518fae8b235aa96bf910c219a60f",
+                                                 "size":  23584
+                                             },
+                  "assets/sounds/exit.wav":  {
+                                                 "sha256":  "03e2daa4b9924e43041cd750128f7fbdae57359566fd99c2003b789b2fee4ea6",
+                                                 "size":  10292
+                                             },
+                  "assets/sounds/hint.wav":  {
+                                                 "sha256":  "b6c9d9d9fd682d9b6f825eba9a9e1276358f97bd8e28a44045e9f83290589373",
+                                                 "size":  6156
+                                             },
+                  "assets/sounds/lose.wav":  {
+                                                 "sha256":  "eb402455b359238a560059c655949cf83b582a8efab9fcd94b90a5dffce2687b",
+                                                 "size":  57852
+                                             },
+                  "assets/sounds/magic.wav":  {
+                                                  "sha256":  "6bc80099b9f525386470502cbeec7ed20bd4ef58e409c06b0000b278396fed0f",
+                                                  "size":  9784
+                                              },
+                  "assets/sounds/match.wav":  {
+                                                  "sha256":  "8838bf7ef4a6a50986d06ebeab695e8ee9d6a52ff6977857e2d13aa8abb9d40c",
+                                                  "size":  1672
+                                              },
+                  "assets/sounds/pause.wav":  {
+                                                  "sha256":  "04a4bc8fe55ca0e801946ac0885ade3c3ff79b508619f023ac46f0885a9791cd",
+                                                  "size":  4224
+                                              },
+                  "assets/sounds/rank.wav":  {
+                                                 "sha256":  "e31308f39ce4c1077cd4348db25a037d85f649d89ea557bebc12b20928cf2152",
+                                                 "size":  37312
+                                             },
+                  "assets/sounds/same_bad.wav":  {
+                                                     "sha256":  "4dd56cd592f91a4ddc4fc6df80d442af08c8639180bd907c2adf6752444ddacd",
+                                                     "size":  3256
+                                                 },
+                  "assets/sounds/select.wav":  {
+                                                   "sha256":  "e37bfc8b53b303c896e5757c9bfd8a9ec00ecf83390ba5fc84d5b6bdec00c1da",
+                                                   "size":  492
+                                               },
+                  "assets/sounds/shuffle.wav":  {
+                                                    "sha256":  "bc88be3c27f9805ee02694379879ef4e758b71e2b834994254f9b05e0c1bccbc",
+                                                    "size":  12404
+                                                },
+                  "assets/sounds/start.wav":  {
+                                                  "sha256":  "5c437e6cf78d6396d5d639c7195ae0ae7ae6e914efed332267ef2568ab608994",
+                                                  "size":  10040
+                                              },
+                  "assets/sounds/undo.wav":  {
+                                                 "sha256":  "bd2cf922530fe0d8023526a1e3d965d677369ce60f73c3547619ad8d838232c0",
+                                                 "size":  29672
+                                             },
+                  "assets/sounds/win1.wav":  {
+                                                 "sha256":  "89e2b26743177f41e4490e0a3165e558f3184b024602f408524c0667cfe08608",
+                                                 "size":  16936
+                                             },
+                  "assets/sounds/win2.wav":  {
+                                                 "sha256":  "92d4cd8ccc2d1e3d1247c5e58aae9c40789541b2401a705f31bbdfbc295cb07d",
+                                                 "size":  59340
+                                             },
+                  "assets/sounds/win3.wav":  {
+                                                 "sha256":  "19f56a2c8527c7b72cd9a26af1522895a4e76a6a6bef0b3f0f29ba5f15cc98de",
+                                                 "size":  32136
+                                             },
+                  "css/game.css":  {
+                                       "sha256":  "52e86a37a5cc4dc0d8d3802ca3fff092aabbdbf255e8e458537d26a193e2696c",
+                                       "size":  11618
+                                   },
+                  "css/title.css":  {
+                                        "sha256":  "dee82129b6d576a1100456a3b3482c84f7728136aedb93a54c2e5924737a4504",
+                                        "size":  8701
+                                    },
+                  "index.html":  {
+                                     "sha256":  "d698e7aecd6929ed2f1f6d6d4f33eb6607abb137bd467245ac7bc7ab30cc877a",
+                                     "size":  13946
+                                 },
+                  "js/bg.js":  {
+                                   "sha256":  "9475e367c5a35d440e70ed7e8e124bbd87767eac859842aebd6e5ae5e1172a67",
+                                   "size":  2432
+                               },
+                  "js/bgm-engine.js":  {
+                                           "sha256":  "1f99704810b3af2f184a19f57d3bc7cdf1c37ed249b9e32c54fc6eae5185a768",
+                                           "size":  18085
+                                       },
+                  "js/bgm-tracks.js":  {
+                                           "sha256":  "f91709cf15a00fc45b0a62e78d2d2d40318986a0569ed24f3ce50d3c9f004f51",
+                                           "size":  21806
+                                       },
+                  "js/board.js":  {
+                                      "sha256":  "f367b04ed9d694a7489eaf780f517ff3001a3a8804dcc812f6902a40aa910274",
+                                      "size":  13999
+                                  },
+                  "js/config.js":  {
+                                       "sha256":  "79d0b4e1826a57d1e8c559ce8f5854569267c1442ed8670ad304c8571550b8e9",
+                                       "size":  5318
+                                   },
+                  "js/debug.js":  {
+                                      "sha256":  "c9494b870d8dbf4bd3328330cc6201169e24de2c68e415aa406800ca2f4bc3a8",
+                                      "size":  3814
+                                  },
+                  "js/game.js":  {
+                                     "sha256":  "1a3b519af0c1e43dc677497f9b63aedb5b6667e01f15cabf0ca1f744f8ba709b",
+                                     "size":  29196
+                                 },
+                  "js/input.js":  {
+                                      "sha256":  "f08e5b55001f522b15d25f4b6bf51fe2ee33311e031e625183841b03f85963ec",
+                                      "size":  6881
+                                  },
+                  "js/main.js":  {
+                                     "sha256":  "f24b30d27fadba73ef4f58e85468f49366162d2ec8e08d710f10ee23bcf515be",
+                                     "size":  2186
+                                 },
+                  "js/render.js":  {
+                                       "sha256":  "ffe5e6ddb7ffad4eee6ac369d80d2a27dd02a8df9a3dfb1e31e454a07d3eda38",
+                                       "size":  26760
+                                   },
+                  "js/sfx.js":  {
+                                    "sha256":  "1c785298bf47c8949ded5a0859106d64158c902c1a0a75242214b863c3c61c48",
+                                    "size":  6253
+                                },
+                  "js/title.js":  {
+                                      "sha256":  "40e0349e14eab09c119604a4e37e9e7959adfb54d79166ce740dd75d92799be3",
+                                      "size":  12956
+                                  }
+              }
+}
