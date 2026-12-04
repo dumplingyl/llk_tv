@@ -10,10 +10,6 @@ function markP1Active() {
   p1LastActiveAt = Date.now();
 }
 
-function isCoopBothActive() {
-  return p1LastActiveAt > 0 && p2LastActiveAt > 0 && (Date.now() - p1LastActiveAt < 120000);
-}
-
 function findButton(el) {
   while (el && el.tagName !== 'BUTTON') el = el.parentNode;
   return (el && el.tagName === 'BUTTON') ? el : null;
@@ -604,7 +600,6 @@ window.onRemoteKey = function(key, isRepeat) {
   const openModal = getActiveModalScope(null);
   if (openModal) {
     if (key === 'back') {
-      if (isCoopBothActive()) return;
       if (openModal.id === 'modal-rank') { playSFX('exit'); closeModal('modal-rank'); return; }
       if (openModal.id === 'modal-update') {
         if (typeof otaState !== 'undefined' && (otaState === 'downloading' || otaState === 'verifying')) return;
@@ -645,7 +640,6 @@ window.onRemoteKey = function(key, isRepeat) {
     const titleBtns = getVisibleButtons('#title-screen');
     if (!titleBtns.length) return;
     if (key === 'back') {
-      if (isCoopBothActive()) return;
       playSFX('exit');
       showMessage('退出游戏', '确定要退出连连看电视版吗？', '退出', () => exitApplication(), true, null, '取消');
       return;
@@ -692,7 +686,6 @@ window.onRemoteKey = function(key, isRepeat) {
       showToast('已取消炸弹瞄准', 'p2');
       return;
     }
-    if (isCoopBothActive()) return;
     const leftList = getVisibleLeftButtons();
     if (!leftList.length) return;
     if (remoteFocusZone !== 'left') {
