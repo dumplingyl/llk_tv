@@ -1,6 +1,6 @@
 {
-    "versionName":  "1.0.18",
-    "buildCode":  18,
+    "versionName":  "1.0.19",
+    "buildCode":  19,
     "minApkCode":  1,
     "note":  "优化与更新",
     "files":  {
@@ -89,16 +89,16 @@
                                                  "size":  32136
                                              },
                   "css/game.css":  {
-                                       "sha256":  "5d7c7dd95b497d989db994ad79730d0f25edb9fd17ab9793016f30c72857d546",
-                                       "size":  13047
+                                       "sha256":  "ac9225804349186bd17e581752e86b0e2bd333550132a7c5d679111e9b360afb",
+                                       "size":  13661
                                    },
                   "css/title.css":  {
                                         "sha256":  "dcae3fc7e72f969939a529c613e56745ee9a4ccd49d436eb111a597a466526ab",
                                         "size":  8851
                                     },
                   "index.html":  {
-                                     "sha256":  "75ceb1c530fbe61b08d77b74b7d51a070a7b76957568ca11e2020680dc41ddc6",
-                                     "size":  16853
+                                     "sha256":  "37f9f09eb26d957b2618b0044154751608684616ee4a767d04e6b2f6c54b8898",
+                                     "size":  16549
                                  },
                   "js/bg.js":  {
                                    "sha256":  "abc876bed33940e2417559000faf9a02da60f1ce4f35a29164d4a0465e12ae76",

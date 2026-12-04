@@ -139,14 +139,14 @@ body.mode-infinite #timer-bar {
   background-clip: padding-box;
   border-radius: 16px;
   border: 2.5px solid #356e52;
-  color: #fff;
+  color: #f8fafc;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 4px;
   cursor: pointer;
-  box-shadow: none;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.16);
   outline: none;
   -webkit-tap-highlight-color: transparent;
   transition: border-color 0.2s, background 0.15s, filter 0.15s, transform 0.1s;
@@ -157,11 +157,11 @@ body.mode-infinite #timer-bar {
 .side-ctrl-btn:hover,
 .side-ctrl-btn:focus,
 .side-ctrl-btn:focus-visible {
-  filter: brightness(1.22);
+  filter: brightness(1.18);
   outline: none;
 }
 .side-ctrl-btn:active {
-  background: rgba(255, 255, 255, 0.10);
+  filter: brightness(1.28);
   transform: scale(0.95);
 }
 
@@ -174,22 +174,38 @@ body.mode-infinite #timer-bar {
 .s-ctrl-name {
   font-size: 13px;
   font-weight: bold;
-  color: #e9e4c5;
+  color: #f8fafc;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
   white-space: nowrap;
 }
-body.mode-infinite .s-ctrl-name {
-  color: #d8ecf8;
+
+/* 经典模式：高通透水晶底色（绿 / 金 / 红） */
+.side-ctrl-btn.ctrl-pause {
+  background: linear-gradient(145deg, rgba(22, 89, 59, 0.15), rgba(8, 28, 20, 0.35));
+  border-color: #3b8158;
+}
+.side-ctrl-btn.ctrl-bgm {
+  background: linear-gradient(145deg, rgba(110, 84, 21, 0.15), rgba(30, 22, 6, 0.35));
+  border-color: #7a6934;
+}
+.side-ctrl-btn.ctrl-exit {
+  background: linear-gradient(145deg, rgba(99, 39, 34, 0.15), rgba(32, 10, 10, 0.35));
+  border-color: #b3655c;
 }
 
-/* 经典模式左侧 3 按钮圆角边框色 */
-.side-ctrl-btn.ctrl-bgm   { border-color: #c7a64a; }
-.side-ctrl-btn.ctrl-pause { border-color: #569e76; }
-.side-ctrl-btn.ctrl-exit  { border-color: #b86058; }
-
-/* 无限模式左侧 3 按钮圆角边框色 */
-body.mode-infinite .side-ctrl-btn.ctrl-bgm   { border-color: #5ab8bd; }
-body.mode-infinite .side-ctrl-btn.ctrl-pause { border-color: #60a2d8; }
-body.mode-infinite .side-ctrl-btn.ctrl-exit  { border-color: #c4686e; }
+/* 无限模式：高通透水晶底色（海蓝 / 冰青 / 红） */
+body.mode-infinite .side-ctrl-btn.ctrl-pause {
+  background: linear-gradient(145deg, rgba(22, 82, 128, 0.15), rgba(8, 24, 42, 0.35));
+  border-color: #6eb3e6;
+}
+body.mode-infinite .side-ctrl-btn.ctrl-bgm {
+  background: linear-gradient(145deg, rgba(22, 106, 112, 0.15), rgba(8, 30, 36, 0.35));
+  border-color: #6bc7cc;
+}
+body.mode-infinite .side-ctrl-btn.ctrl-exit {
+  background: linear-gradient(145deg, rgba(105, 38, 41, 0.15), rgba(32, 10, 14, 0.35));
+  border-color: #c76b70;
+}
 
 /* 右侧技能按钮组 */
 #right-skills {
