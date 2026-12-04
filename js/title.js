@@ -202,8 +202,6 @@ function initOtaVersionBadge() {
     try {
       const info = JSON.parse(window.AndroidApp.getVersionInfo());
       tag.textContent = `V${info.versionName}` + (info.isOta ? ' (已热更)' : ' (内置)');
-      const logo = document.querySelector('.title-logo');
-      if (logo) logo.textContent = `连连看电视版 V${info.versionName}`;
     } catch (e) {}
   }
 }
