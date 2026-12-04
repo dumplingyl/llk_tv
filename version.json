@@ -1,6 +1,6 @@
 {
-    "versionName":  "1.0.15",
-    "buildCode":  15,
+    "versionName":  "1.0.16",
+    "buildCode":  16,
     "minApkCode":  1,
     "note":  "优化与更新",
     "files":  {
@@ -125,7 +125,7 @@
                                       "size":  3687
                                   },
                   "js/game.js":  {
-                                     "sha256":  "7ccbe54ce7a881cb5789aeaa9769980326ccb78d656ed174f0d888d335f734bb",
+                                     "sha256":  "5d5a97a55d015d7c20b2b01ed8a5aadc642754f623cbf9859e8efea96f8982f9",
                                      "size":  31940
                                  },
                   "js/input.js":  {
@@ -137,8 +137,8 @@
                                      "size":  2123
                                  },
                   "js/render.js":  {
-                                       "sha256":  "c5a0c243688f4fb8d25ad9bad6eefb053a2016cacde13be153362409b5b0a70c",
-                                       "size":  31062
+                                       "sha256":  "eb38196accea50841c7f7d26a5cef00cb57abca9ca387707d874cd7b09845b46",
+                                       "size":  37371
                                    },
                   "js/sfx.js":  {
                                     "sha256":  "1902bd57956cdbe5c4355a1ebf1d80f3ad5641379d13f3a1318cbf7b39925dc5",
