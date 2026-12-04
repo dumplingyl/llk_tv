@@ -481,112 +481,58 @@ function enterRemoteZone(zone) {
   lastFxRenderT = 0;
 }
 
-// 棋盘移动：严格限制在棋盘内，空格跳过，上下左右四边均支持环绕穿越
+// 棋盘移动：优先前方方向加权最近格（兼顾隔1格直行连续性与残局就近跳转），前方无格时按同规则环绕
 function moveRemoteOnBoard(dir) {
   ensureValidRemoteCursor();
   const r = remoteCursor.r, c = remoteCursor.c;
   if (r < 1 || c < 1) return;
 
-  if (dir === 'right') {
-    for (let cc = c + 1; cc <= cols; cc++) {
-      if (isTileCellOccupied(r, cc)) { remoteCursor = { r, c: cc }; lastFxRenderT = 0; return; }
-    }
-    for (let cc = c + 1; cc <= cols; cc++) {
-      let bestR = -1, bestDist = Infinity;
-      for (let rr = 1; rr <= rows; rr++) {
-        if (isTileCellOccupied(rr, cc) && Math.abs(rr - r) < bestDist) {
-          bestDist = Math.abs(rr - r); bestR = rr;
-        }
-      }
-      if (bestR !== -1) { remoteCursor = { r: bestR, c: cc }; lastFxRenderT = 0; return; }
-    }
-    for (let cc = 1; cc <= c; cc++) {
-      if (isTileCellOccupied(r, cc)) { remoteCursor = { r, c: cc }; lastFxRenderT = 0; return; }
-    }
-    for (let cc = 1; cc <= cols; cc++) {
-      let bestR = -1, bestDist = Infinity;
-      for (let rr = 1; rr <= rows; rr++) {
-        if (isTileCellOccupied(rr, cc) && Math.abs(rr - r) < bestDist) {
-          bestDist = Math.abs(rr - r); bestR = rr;
-        }
-      }
-      if (bestR !== -1) { remoteCursor = { r: bestR, c: cc }; lastFxRenderT = 0; return; }
-    }
-  } else if (dir === 'left') {
-    for (let cc = c - 1; cc >= 1; cc--) {
-      if (isTileCellOccupied(r, cc)) { remoteCursor = { r, c: cc }; lastFxRenderT = 0; return; }
-    }
-    for (let cc = c - 1; cc >= 1; cc--) {
-      let bestR = -1, bestDist = Infinity;
-      for (let rr = 1; rr <= rows; rr++) {
-        if (isTileCellOccupied(rr, cc) && Math.abs(rr - r) < bestDist) {
-          bestDist = Math.abs(rr - r); bestR = rr;
-        }
-      }
-      if (bestR !== -1) { remoteCursor = { r: bestR, c: cc }; lastFxRenderT = 0; return; }
-    }
-    for (let cc = cols; cc >= c; cc--) {
-      if (isTileCellOccupied(r, cc)) { remoteCursor = { r, c: cc }; lastFxRenderT = 0; return; }
-    }
-    for (let cc = cols; cc >= 1; cc--) {
-      let bestR = -1, bestDist = Infinity;
-      for (let rr = 1; rr <= rows; rr++) {
-        if (isTileCellOccupied(rr, cc) && Math.abs(rr - r) < bestDist) {
-          bestDist = Math.abs(rr - r); bestR = rr;
-        }
-      }
-      if (bestR !== -1) { remoteCursor = { r: bestR, c: cc }; lastFxRenderT = 0; return; }
-    }
-  } else if (dir === 'down') {
-    for (let rr = r + 1; rr <= rows; rr++) {
-      if (isTileCellOccupied(rr, c)) { remoteCursor = { r: rr, c }; lastFxRenderT = 0; return; }
-    }
-    for (let rr = r + 1; rr <= rows; rr++) {
-      let bestC = -1, bestDist = Infinity;
-      for (let cc = 1; cc <= cols; cc++) {
-        if (isTileCellOccupied(rr, cc) && Math.abs(cc - c) < bestDist) {
-          bestDist = Math.abs(cc - c); bestC = cc;
-        }
-      }
-      if (bestC !== -1) { remoteCursor = { r: rr, c: bestC }; lastFxRenderT = 0; return; }
-    }
-    for (let rr = 1; rr <= r; rr++) {
-      if (isTileCellOccupied(rr, c)) { remoteCursor = { r: rr, c }; lastFxRenderT = 0; return; }
-    }
+  function findBestIn(isWrap) {
+    let best = null;
+    let bestScore = Infinity;
+    let bestSec = Infinity;
+    let bestPri = Infinity;
+
     for (let rr = 1; rr <= rows; rr++) {
-      let bestC = -1, bestDist = Infinity;
       for (let cc = 1; cc <= cols; cc++) {
-        if (isTileCellOccupied(rr, cc) && Math.abs(cc - c) < bestDist) {
-          bestDist = Math.abs(cc - c); bestC = cc;
+        if (!isTileCellOccupied(rr, cc)) continue;
+        let pri = -1, sec = 0;
+
+        if (dir === 'right') {
+          if (!isWrap) { if (cc <= c) continue; pri = cc - c; }
+          else { if (cc > c) continue; pri = (cols - c) + cc; }
+          sec = Math.abs(rr - r);
+        } else if (dir === 'left') {
+          if (!isWrap) { if (cc >= c) continue; pri = c - cc; }
+          else { if (cc < c) continue; pri = c + (cols - cc); }
+          sec = Math.abs(rr - r);
+        } else if (dir === 'down') {
+          if (!isWrap) { if (rr <= r) continue; pri = rr - r; }
+          else { if (rr > r) continue; pri = (rows - r) + rr; }
+          sec = Math.abs(cc - c);
+        } else if (dir === 'up') {
+          if (!isWrap) { if (rr >= r) continue; pri = r - rr; }
+          else { if (rr < r) continue; pri = r + (rows - rr); }
+          sec = Math.abs(cc - c);
+        }
+
+        const score = pri + sec * 1.4;
+        if (score < bestScore - 1e-6 ||
+            (Math.abs(score - bestScore) <= 1e-6 && (sec < bestSec || (sec === bestSec && pri < bestPri)))) {
+          bestScore = score;
+          bestSec = sec;
+          bestPri = pri;
+          best = { r: rr, c: cc };
         }
       }
-      if (bestC !== -1) { remoteCursor = { r: rr, c: bestC }; lastFxRenderT = 0; return; }
     }
-  } else if (dir === 'up') {
-    for (let rr = r - 1; rr >= 1; rr--) {
-      if (isTileCellOccupied(rr, c)) { remoteCursor = { r: rr, c }; lastFxRenderT = 0; return; }
-    }
-    for (let rr = r - 1; rr >= 1; rr--) {
-      let bestC = -1, bestDist = Infinity;
-      for (let cc = 1; cc <= cols; cc++) {
-        if (isTileCellOccupied(rr, cc) && Math.abs(cc - c) < bestDist) {
-          bestDist = Math.abs(cc - c); bestC = cc;
-        }
-      }
-      if (bestC !== -1) { remoteCursor = { r: rr, c: bestC }; lastFxRenderT = 0; return; }
-    }
-    for (let rr = rows; rr >= r; rr--) {
-      if (isTileCellOccupied(rr, c)) { remoteCursor = { r: rr, c }; lastFxRenderT = 0; return; }
-    }
-    for (let rr = rows; rr >= 1; rr--) {
-      let bestC = -1, bestDist = Infinity;
-      for (let cc = 1; cc <= cols; cc++) {
-        if (isTileCellOccupied(rr, cc) && Math.abs(cc - c) < bestDist) {
-          bestDist = Math.abs(cc - c); bestC = cc;
-        }
-      }
-      if (bestC !== -1) { remoteCursor = { r: rr, c: bestC }; lastFxRenderT = 0; return; }
-    }
+    return best;
+  }
+
+  const target = findBestIn(false) || findBestIn(true);
+  if (target) {
+    remoteCursor = target;
+    lastFxRenderT = 0;
   }
 }
 

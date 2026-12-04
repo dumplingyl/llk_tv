@@ -1,6 +1,6 @@
 {
-    "versionName":  "1.0.16",
-    "buildCode":  16,
+    "versionName":  "1.0.17",
+    "buildCode":  17,
     "minApkCode":  1,
     "note":  "优化与更新",
     "files":  {
@@ -129,8 +129,8 @@
                                      "size":  31940
                                  },
                   "js/input.js":  {
-                                      "sha256":  "9e63dee3113e970024f95d45dbe4f029b04b736a51209cf380de1179c2184a58",
-                                      "size":  24308
+                                      "sha256":  "8fd573ed53591e15ccd5fdc46c9397d1ee1d22763fb9279ea0abc2ff17b4c30a",
+                                      "size":  21718
                                   },
                   "js/main.js":  {
                                      "sha256":  "7afd356e9a13ed7308c5d819065760da889c0403f6985d39beb0ec7d059cbc85",
