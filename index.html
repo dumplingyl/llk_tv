@@ -118,7 +118,19 @@
   <div id="main-body">
     <!-- 左侧控制栏 -->
     <div id="left-controls">
-      <!-- 1. 切换音乐 -->
+      <!-- 1. 暂停游戏 -->
+      <button class="side-ctrl-btn ctrl-pause" onclick="playSFX('pause'); togglePause()">
+        <span class="s-ctrl-icon">
+          <svg width="36" height="36" viewBox="0 0 48 48">
+            <circle cx="24" cy="24" r="17" fill="none" stroke="#6ee7b7" stroke-width="2.8"/>
+            <rect x="17" y="15.5" width="4.8" height="17" rx="2.4" fill="#ecfdf5"/>
+            <rect x="26.2" y="15.5" width="4.8" height="17" rx="2.4" fill="#ecfdf5"/>
+          </svg>
+        </span>
+        <span class="s-ctrl-name">暂停游戏</span>
+      </button>
+
+      <!-- 2. 切换音乐 -->
       <button class="side-ctrl-btn ctrl-bgm" id="btn-switch-bgm" onclick="switchMusicInGame()">
         <span class="s-ctrl-icon">
           <svg width="36" height="36" viewBox="0 0 48 48">
@@ -129,18 +141,6 @@
           </svg>
         </span>
         <span class="s-ctrl-name">切换音乐</span>
-      </button>
-
-      <!-- 2. 暂停游戏 -->
-      <button class="side-ctrl-btn ctrl-pause" onclick="playSFX('pause'); togglePause()">
-        <span class="s-ctrl-icon">
-          <svg width="36" height="36" viewBox="0 0 48 48">
-            <circle cx="24" cy="24" r="17" fill="none" stroke="#6ee7b7" stroke-width="2.8"/>
-            <rect x="17" y="15.5" width="4.8" height="17" rx="2.4" fill="#ecfdf5"/>
-            <rect x="26.2" y="15.5" width="4.8" height="17" rx="2.4" fill="#ecfdf5"/>
-          </svg>
-        </span>
-        <span class="s-ctrl-name">暂停游戏</span>
       </button>
 
       <!-- 3. 退出游戏 -->

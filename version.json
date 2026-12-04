@@ -1,6 +1,6 @@
 {
-    "versionName":  "1.0.17",
-    "buildCode":  17,
+    "versionName":  "1.0.18",
+    "buildCode":  18,
     "minApkCode":  1,
     "note":  "优化与更新",
     "files":  {
@@ -97,7 +97,7 @@
                                         "size":  8851
                                     },
                   "index.html":  {
-                                     "sha256":  "18bb6935bd43db1bcf29d813bc71c1a8bd7591d4f122754b92691159f1223645",
+                                     "sha256":  "75ceb1c530fbe61b08d77b74b7d51a070a7b76957568ca11e2020680dc41ddc6",
                                      "size":  16853
                                  },
                   "js/bg.js":  {
