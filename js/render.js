@@ -656,7 +656,13 @@ function renderStaticBoard() {
     return;
   }
 
-  bgCtx.drawImage(scaledBgCanvas, offsetX, offsetY);
+  if (introLock) {
+    bgCtx.fillStyle = (gameMode === 'infinite') ? '#061829' : '#061811';
+    bgCtx.fillRect(offsetX, offsetY, boardW, boardH);
+  } else {
+    bgCtx.drawImage(scaledBgCanvas, offsetX, offsetY);
+  }
+
   bgCtx.strokeStyle = (gameMode === 'infinite') ? 'rgba(112, 178, 230, 0.28)' : 'rgba(94, 168, 125, 0.26)';
   bgCtx.lineWidth = 2;
   bgCtx.strokeRect(offsetX - 1, offsetY - 1, boardW + 2, boardH + 2);
@@ -687,7 +693,13 @@ function renderDynamicBgLayer() {
     return;
   }
 
-  bgCtx.drawImage(scaledBgCanvas, offsetX, offsetY);
+  if (introLock) {
+    bgCtx.fillStyle = (gameMode === 'infinite') ? '#061829' : '#061811';
+    bgCtx.fillRect(offsetX, offsetY, boardW, boardH);
+  } else {
+    bgCtx.drawImage(scaledBgCanvas, offsetX, offsetY);
+  }
+  
   bgCtx.strokeStyle = (gameMode === 'infinite') ? 'rgba(112, 178, 230, 0.28)' : 'rgba(94, 168, 125, 0.26)';
   bgCtx.lineWidth = 2;
   bgCtx.strokeRect(offsetX - 1, offsetY - 1, boardW + 2, boardH + 2);

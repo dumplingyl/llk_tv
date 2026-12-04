@@ -1,25 +1,9 @@
 {
-    "versionName":  "1.0.20",
-    "buildCode":  20,
+    "versionName":  "1.0.21",
+    "buildCode":  21,
     "minApkCode":  1,
     "note":  "优化与更新",
     "files":  {
-                  "assets/fruit.png":  {
-                                           "sha256":  "03a4c51fdf25ddde96a6244918715d016cd10666880c341896a190302b566304",
-                                           "size":  806206
-                                       },
-                  "assets/jp.png":  {
-                                        "sha256":  "bae6e3c149f490b929ba781707d01bdf2e679c136cf65882db92b1a1a1cb21dc",
-                                        "size":  24808
-                                    },
-                  "assets/pokemon.png":  {
-                                             "sha256":  "e78aa55ed694885bd83f48977f0f7b8e8413ec32d14dd6dc56bae2256907354b",
-                                             "size":  43045
-                                         },
-                  "assets/pokemon_hd.png":  {
-                                                "sha256":  "4ab2d2e7cf8045fac18535dd35637d887e804ca3edd623d86999cfa3e7f3ca4f",
-                                                "size":  867354
-                                            },
                   "assets/sounds/bad.wav":  {
                                                 "sha256":  "ea38bfe2e4eb911de8127823726aa7af7c1f8dca3524e732a78e6db891bbc6c5",
                                                 "size":  2888
@@ -88,6 +72,22 @@
                                                  "sha256":  "19f56a2c8527c7b72cd9a26af1522895a4e76a6a6bef0b3f0f29ba5f15cc98de",
                                                  "size":  32136
                                              },
+                  "assets/tiles/greece.png":  {
+                                                  "sha256":  "a6a9bcbae6ddfa0816254fb94b9624de7fb2a65ac5a30cb6c9fee1509e62bd44",
+                                                  "size":  1037683
+                                              },
+                  "assets/tiles/kawai.png":  {
+                                                 "sha256":  "86e4655a19c8ca315dc117964ad8e0368b6947a1b631b20cf35df0ab0a4b773a",
+                                                 "size":  676026
+                                             },
+                  "assets/tiles/pokemon.png":  {
+                                                   "sha256":  "098cf3f29038e15afad01ed493f7147b05840046d763d63d1cef0485c0effd75",
+                                                   "size":  43041
+                                               },
+                  "assets/tiles/sushi.png":  {
+                                                 "sha256":  "172a3d1a38d65453fff0aed6640d5d6348fd4eaf5031fc929ed7f50f1e2a7b9e",
+                                                 "size":  25072
+                                             },
                   "css/game.css":  {
                                        "sha256":  "ac9225804349186bd17e581752e86b0e2bd333550132a7c5d679111e9b360afb",
                                        "size":  13661
@@ -97,12 +97,12 @@
                                         "size":  8994
                                     },
                   "index.html":  {
-                                     "sha256":  "37f9f09eb26d957b2618b0044154751608684616ee4a767d04e6b2f6c54b8898",
-                                     "size":  16549
+                                     "sha256":  "b9543922a1e1904c0d318df7f030b703223b33486e1af89f95c618522f45dc80",
+                                     "size":  16547
                                  },
                   "js/bg.js":  {
-                                   "sha256":  "abc876bed33940e2417559000faf9a02da60f1ce4f35a29164d4a0465e12ae76",
-                                   "size":  2370
+                                   "sha256":  "15ccbba6407ba48dbbd28fec83fcf92fa6c4f66fef5215d5f6f52b7709bf7d22",
+                                   "size":  53886
                                },
                   "js/bgm-engine.js":  {
                                            "sha256":  "7eca4039ea05e548b78a01526e9267892ce5335a574f474b29b3a872dd12f354",
@@ -113,12 +113,12 @@
                                            "size":  21368
                                        },
                   "js/board.js":  {
-                                      "sha256":  "f393dd1ea2fc286ddda6851d868c46aafca769c8adcecfa3b7ac6cd8363fbddf",
-                                      "size":  13622
+                                      "sha256":  "5c63e6543e236e26e2db6353beba1bdcc849d8d8749922f18705888925c878a0",
+                                      "size":  14525
                                   },
                   "js/config.js":  {
-                                       "sha256":  "993b0b3cdde8ebe0516d85a10f7bad32ec8a3152c8cdc6565d0596585dd88d39",
-                                       "size":  5612
+                                       "sha256":  "bda95a6db5bda1c3679c5d858f04bd8baf926f838f68946ded7c6cbc42c9e883",
+                                       "size":  5633
                                    },
                   "js/debug.js":  {
                                       "sha256":  "d58b7513520350495e771ef59896bdf5e5e05ed325ba843f88a9933f221b2de1",
@@ -137,8 +137,8 @@
                                      "size":  2123
                                  },
                   "js/render.js":  {
-                                       "sha256":  "eb38196accea50841c7f7d26a5cef00cb57abca9ca387707d874cd7b09845b46",
-                                       "size":  37371
+                                       "sha256":  "c59fea1ee82edeaa4aee32218f41923d659d30324fa353aff451e66d61a517d5",
+                                       "size":  37701
                                    },
                   "js/sfx.js":  {
                                     "sha256":  "1902bd57956cdbe5c4355a1ebf1d80f3ad5641379d13f3a1318cbf7b39925dc5",
