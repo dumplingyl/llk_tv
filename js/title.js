@@ -201,7 +201,7 @@ function initOtaVersionBadge() {
   if (window.AndroidApp && typeof window.AndroidApp.getVersionInfo === 'function') {
     try {
       const info = JSON.parse(window.AndroidApp.getVersionInfo());
-      tag.textContent = `V${info.versionName}` + (info.isOta ? ' (已热更)' : ' (内置)');
+      tag.textContent = `V${info.versionName}`;
     } catch (e) {}
   }
 }

@@ -1,6 +1,6 @@
 {
-    "versionName":  "1.0.19",
-    "buildCode":  19,
+    "versionName":  "1.0.20",
+    "buildCode":  20,
     "minApkCode":  1,
     "note":  "优化与更新",
     "files":  {
@@ -93,8 +93,8 @@
                                        "size":  13661
                                    },
                   "css/title.css":  {
-                                        "sha256":  "dcae3fc7e72f969939a529c613e56745ee9a4ccd49d436eb111a597a466526ab",
-                                        "size":  8851
+                                        "sha256":  "b2cff3407d8b622589abbd233bc4eb203291f3f718fc884c8d456359c549ab58",
+                                        "size":  8994
                                     },
                   "index.html":  {
                                      "sha256":  "37f9f09eb26d957b2618b0044154751608684616ee4a767d04e6b2f6c54b8898",
@@ -145,8 +145,8 @@
                                     "size":  6106
                                 },
                   "js/title.js":  {
-                                      "sha256":  "3f452940bc5d15a139a1bed76ce028289683454947b3da917b01572b35c6cb7d",
-                                      "size":  12489
+                                      "sha256":  "cb58080930b11d1563a9def9f27948a9b427cb3756613e1524d4470f20c9cbb1",
+                                      "size":  12443
                                   }
               }
 }

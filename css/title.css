@@ -230,9 +230,13 @@ body.mode-infinite .big-exit  { background: linear-gradient(135deg, #692629, #8d
   left: 22px;
   font-size: 14px;
   font-weight: bold;
-  color: rgba(214, 226, 220, 0.55);
+  color: rgba(236, 208, 111, 0.90);
   letter-spacing: 1px;
   z-index: 2;
+  transition: color 0.35s, background 0.35s, border-color 0.35s;
+}
+body.mode-infinite #title-version-tag {
+  color: rgba(138, 211, 245, 0.92);
 }
 
 #btn-ota-update {
