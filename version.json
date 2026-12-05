@@ -1,6 +1,6 @@
 {
-    "versionName":  "1.0.21",
-    "buildCode":  21,
+    "versionName":  "1.0.22",
+    "buildCode":  22,
     "minApkCode":  1,
     "note":  "优化与更新",
     "files":  {
@@ -117,8 +117,8 @@
                                       "size":  14525
                                   },
                   "js/config.js":  {
-                                       "sha256":  "bda95a6db5bda1c3679c5d858f04bd8baf926f838f68946ded7c6cbc42c9e883",
-                                       "size":  5633
+                                       "sha256":  "fa22eca967383ecd817c4e1ce9a191daf22d19a934902d4f6a9fde428bbedc68",
+                                       "size":  5634
                                    },
                   "js/debug.js":  {
                                       "sha256":  "d58b7513520350495e771ef59896bdf5e5e05ed325ba843f88a9933f221b2de1",
