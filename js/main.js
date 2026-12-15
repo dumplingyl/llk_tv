@@ -1,19 +1,32 @@
-// ================= 画面等比缩放自适应（1280×720 最小基准 + 全屏铺满） =================
+// ================= 画面等比缩放自适应（内容锁定 1280×720 居中，周围由背景填充） =================
 function updateViewportScale() {
   const vp = document.getElementById('app-viewport');
   if (!vp) return;
   const designW = 1280;
   const designH = 720;
-  const winW = document.body.clientWidth || window.innerWidth || document.documentElement.clientWidth || designW;
-  const winH = document.body.clientHeight || window.innerHeight || document.documentElement.clientHeight || designH;
+  const winW = window.innerWidth || document.documentElement.clientWidth || designW;
+  const winH = window.innerHeight || document.documentElement.clientHeight || designH;
   const scale = Math.min(winW / designW, winH / designH);
-  const vpW = Math.ceil(winW / scale);
-  const vpH = Math.ceil(winH / scale);
-  vp.style.width = vpW + 'px';
-  vp.style.height = vpH + 'px';
-  vp.style.transform = 'translate(0px, 0px) scale(' + scale + ')';
+  const vpX = Math.round((winW - designW * scale) / 2);
+  const vpY = Math.round((winH - designH * scale) / 2);
+  vp.style.width = designW + 'px';
+  vp.style.height = designH + 'px';
+  vp.style.transform = 'translate(' + vpX + 'px, ' + vpY + 'px) scale(' + scale + ')';
 }
 updateViewportScale();
+
+// 同步 body 背景状态（区分标题画面与局内画面）
+function syncBodyBgState() {
+  const gs = document.getElementById('game-screen');
+  if (!gs) return;
+  const isShown = window.getComputedStyle(gs).display !== 'none';
+  document.body.classList.toggle('in-game-bg', isShown);
+}
+syncBodyBgState();
+const _gsEl = document.getElementById('game-screen');
+if (_gsEl && typeof MutationObserver === 'function') {
+  new MutationObserver(syncBodyBgState).observe(_gsEl, { attributes: true, attributeFilter: ['style'] });
+}
 
 // ================= 全局生命周期与窗口监听 =================
 function handleViewportResize() {

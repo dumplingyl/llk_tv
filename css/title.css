@@ -14,8 +14,25 @@ html, body {
   font-family: "Microsoft YaHei", "SimHei", sans-serif;
   overflow: hidden;
 }
+body {
+  background: radial-gradient(circle at 50% 28%, #0d2a1f 0%, #061610 62%, #030906 100%);
+}
 body.mode-infinite {
-  background: #030a12;
+  background: radial-gradient(circle at 50% 28%, #0c2640 0%, #061626 62%, #030a12 100%);
+}
+body::before {
+  content: "";
+  position: fixed;
+  inset: -45%;
+  background: radial-gradient(circle at 28% 25%, rgba(52, 168, 108, 0.08) 0%, transparent 46%),
+              radial-gradient(circle at 72% 78%, rgba(212, 175, 55, 0.07) 0%, transparent 46%);
+  animation: auroraDrift 24s linear infinite;
+  pointer-events: none;
+  z-index: 0;
+}
+body.mode-infinite::before {
+  background: radial-gradient(circle at 28% 25%, rgba(48, 145, 214, 0.08) 0%, transparent 46%),
+              radial-gradient(circle at 72% 78%, rgba(62, 184, 180, 0.07) 0%, transparent 46%);
 }
 #app-viewport {
   position: fixed;
@@ -25,14 +42,14 @@ body.mode-infinite {
   height: 720px;
   transform-origin: 0 0;
   transform: translate(0px, 0px) scale(1);
-  overflow: hidden;
+  z-index: 1;
 }
 
 /* ================= 标题画面（经典黄绿 / 无限青蓝） ================= */
 #title-screen {
   position: fixed;
   inset: 0;
-  background: radial-gradient(circle at 50% 28%, #0d2a1f 0%, #061610 62%, #030906 100%);
+  background: transparent;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -40,23 +57,9 @@ body.mode-infinite {
   z-index: 50;
   padding: 12px 20px;
   overflow: hidden;
-  transition: background 0.4s ease;
 }
 body.mode-infinite #title-screen {
-  background: radial-gradient(circle at 50% 28%, #0c2640 0%, #061626 62%, #030a12 100%);
-}
-#title-screen::before {
-  content: "";
-  position: absolute;
-  inset: -45%;
-  background: radial-gradient(circle at 28% 25%, rgba(52, 168, 108, 0.08) 0%, transparent 46%),
-              radial-gradient(circle at 72% 78%, rgba(212, 175, 55, 0.07) 0%, transparent 46%);
-  animation: auroraDrift 24s linear infinite;
-  pointer-events: none;
-}
-body.mode-infinite #title-screen::before {
-  background: radial-gradient(circle at 28% 25%, rgba(48, 145, 214, 0.08) 0%, transparent 46%),
-              radial-gradient(circle at 72% 78%, rgba(62, 184, 180, 0.07) 0%, transparent 46%);
+  background: transparent;
 }
 @keyframes auroraDrift {
   0% { transform: rotate(0deg) scale(1); }

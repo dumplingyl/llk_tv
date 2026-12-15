@@ -1,6 +1,6 @@
 {
-    "versionName":  "1.0.24",
-    "buildCode":  24,
+    "versionName":  "1.0.25",
+    "buildCode":  25,
     "minApkCode":  1,
     "note":  "优化与更新",
     "files":  {
@@ -89,12 +89,12 @@
                                                  "size":  25072
                                              },
                   "css/game.css":  {
-                                       "sha256":  "8c98bf991f79db68fa9f3bf79de5db4af2033f7991a6cdf20dbbaa44c75f08f6",
-                                       "size":  13580
+                                       "sha256":  "a2a8aa8282a88d87ccd743bad73cb97b39eeedc3af93771a21c322ca97190a51",
+                                       "size":  13781
                                    },
                   "css/title.css":  {
-                                        "sha256":  "324e8c0ca77a90137673786db817c214a96445decff22804dc9b5ce9390b99e4",
-                                        "size":  9084
+                                        "sha256":  "b1e68078dcb13f93c21a55daf2f8adf9de97f59d932ce30848afe0ef0f5b6fcf",
+                                        "size":  9070
                                     },
                   "index.html":  {
                                      "sha256":  "a27a34421f8cbfeb9f42d7df7531e0b39463e15029af26fb98fdbdfc66334e4c",
@@ -133,8 +133,8 @@
                                       "size":  21718
                                   },
                   "js/main.js":  {
-                                     "sha256":  "6dc2a10ca7ac00b05d3089a94e25fb20d10d3dc749cf5da38942f61d1635617d",
-                                     "size":  3160
+                                     "sha256":  "90d893abe689d0f07e178cd464982ba90a3a237d2ae7dbfc726632e552616617",
+                                     "size":  3709
                                  },
                   "js/render.js":  {
                                        "sha256":  "c59fea1ee82edeaa4aee32218f41923d659d30324fa353aff451e66d61a517d5",
