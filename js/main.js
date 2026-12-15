@@ -1,26 +1,34 @@
-// ================= 画面等比缩放自适应 =================
+// ================= 画面等比缩放自适应（1280×720 最小基准 + 全屏铺满） =================
 function updateViewportScale() {
   const vp = document.getElementById('app-viewport');
   if (!vp) return;
   const designW = 1280;
   const designH = 720;
-  const winW = window.innerWidth || designW;
-  const winH = window.innerHeight || designH;
+  const winW = document.body.clientWidth || window.innerWidth || document.documentElement.clientWidth || designW;
+  const winH = document.body.clientHeight || window.innerHeight || document.documentElement.clientHeight || designH;
   const scale = Math.min(winW / designW, winH / designH);
-  const vpX = Math.round((winW - designW * scale) / 2);
-  const vpY = Math.round((winH - designH * scale) / 2);
-  vp.style.transform = `translate(${vpX}px, ${vpY}px) scale(${scale})`;
+  const vpW = Math.ceil(winW / scale);
+  const vpH = Math.ceil(winH / scale);
+  vp.style.width = vpW + 'px';
+  vp.style.height = vpH + 'px';
+  vp.style.transform = 'translate(0px, 0px) scale(' + scale + ')';
 }
 updateViewportScale();
 
 // ================= 全局生命周期与窗口监听 =================
-window.addEventListener('resize', () => {
+function handleViewportResize() {
   updateViewportScale();
   resizeCanvas();
   if (inGame && !paused && !gameOver) {
     renderStaticBoard();
     clearFxLayer();
   }
+}
+window.addEventListener('load', handleViewportResize);
+window.addEventListener('resize', handleViewportResize);
+window.addEventListener('orientationchange', () => {
+  handleViewportResize();
+  setTimeout(handleViewportResize, 150);
 });
 
 // 电脑浏览器首次交互时自动解锁 AudioContext 并续播标题音乐

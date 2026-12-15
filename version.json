@@ -1,8 +1,8 @@
 {
-    "versionName":  "1.0.23",
-    "buildCode":  23,
+    "versionName":  "1.0.24",
+    "buildCode":  24,
     "minApkCode":  1,
-    "note":  "窗口分辨率自适应",
+    "note":  "优化与更新",
     "files":  {
                   "assets/sounds/bad.wav":  {
                                                 "sha256":  "ea38bfe2e4eb911de8127823726aa7af7c1f8dca3524e732a78e6db891bbc6c5",
@@ -133,8 +133,8 @@
                                       "size":  21718
                                   },
                   "js/main.js":  {
-                                     "sha256":  "1bc49f070c0660af2e65e8346999da8648f6c19cb12dd6373360b6ea506c2fdd",
-                                     "size":  2727
+                                     "sha256":  "6dc2a10ca7ac00b05d3089a94e25fb20d10d3dc749cf5da38942f61d1635617d",
+                                     "size":  3160
                                  },
                   "js/render.js":  {
                                        "sha256":  "c59fea1ee82edeaa4aee32218f41923d659d30324fa353aff451e66d61a517d5",
