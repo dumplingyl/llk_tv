@@ -14,6 +14,19 @@ html, body {
   font-family: "Microsoft YaHei", "SimHei", sans-serif;
   overflow: hidden;
 }
+body.mode-infinite {
+  background: #030a12;
+}
+#app-viewport {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 1280px;
+  height: 720px;
+  transform-origin: 0 0;
+  transform: translate(0px, 0px) scale(1);
+  overflow: hidden;
+}
 
 /* ================= 标题画面（经典黄绿 / 无限青蓝） ================= */
 #title-screen {
@@ -53,7 +66,7 @@ body.mode-infinite #title-screen::before {
 
 /* 主标题文字 */
 .title-logo {
-  font-size: clamp(34px, 4.0vw, 58px);
+  font-size: 52px;
   font-weight: 900;
   color: #ecd06f;
   text-shadow: 0 4px 16px rgba(0, 0, 0, 0.85), 3px 3px 0 #133827;
@@ -71,7 +84,7 @@ body.mode-infinite .title-logo {
 .mode-switch-row {
   display: flex;
   gap: 22px;
-  width: min(880px, 90vw);
+  width: 880px;
   margin-bottom: 14px;
   z-index: 1;
 }
@@ -93,7 +106,7 @@ body.mode-infinite .mode-card-btn {
   background: rgba(10, 26, 44, 0.88);
   color: #b8ccdc;
 }
-.mode-card-btn .m-title { font-size: clamp(22px, 1.85vw, 28px); font-weight: 900; letter-spacing: 3px; }
+.mode-card-btn .m-title { font-size: 24px; font-weight: 900; letter-spacing: 3px; }
 .mode-card-btn:hover { filter: brightness(1.12); }
 .mode-card-btn.active-classic {
   background: linear-gradient(135deg, #165539 0%, #3d6b24 100%);
@@ -114,7 +127,7 @@ body.mode-infinite .mode-card-btn.active-infinite {
   border: 2px solid #2c5e46;
   border-radius: 18px;
   padding: 18px 28px;
-  width: min(880px, 90vw);
+  width: 880px;
   box-shadow: 0 14px 42px rgba(0, 0, 0, 0.85);
   z-index: 1;
   transition: border-color 0.35s, background 0.35s;
@@ -132,7 +145,7 @@ body.mode-infinite .menu-panel {
 }
 .opt-label {
   width: 116px;
-  font-size: clamp(18px, 1.55vw, 22px);
+  font-size: 20px;
   font-weight: bold;
   color: #e4c665;
   flex-shrink: 0;
@@ -148,7 +161,7 @@ body.mode-infinite .opt-label { color: #75cfc9; }
 .choice-btn {
   height: 44px;
   padding: 0 8px;
-  font-size: clamp(16px, 1.25vw, 19px);
+  font-size: 16px;
   font-weight: bold;
   color: #d6e2dc;
   background: #122b20;
@@ -202,7 +215,7 @@ body.mode-infinite .choice-btn.active {
 }
 .big-action {
   padding: 12px 42px;
-  font-size: clamp(20px, 1.7vw, 26px);
+  font-size: 22px;
   font-weight: 900;
   border-radius: 14px;
   border: 2.5px solid;
@@ -278,7 +291,7 @@ body.mode-infinite #btn-ota-update {
 }
 
 .ota-modal-box {
-  width: min(560px, 88vw);
+  width: 560px;
 }
 #ota-modal-desc {
   font-size: 18px;

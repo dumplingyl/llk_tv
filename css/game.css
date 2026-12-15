@@ -38,7 +38,7 @@ body.mode-infinite #game-screen {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: min(460px, 36vw);
+  width: 460px;
 }
 .hud-right {
   display: flex;
@@ -52,7 +52,7 @@ body.mode-infinite #game-screen {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-size: clamp(20px, 1.7vw, 26px);
+  font-size: 22px;
   font-weight: 900;
   letter-spacing: 1px;
   text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85);
@@ -133,8 +133,8 @@ body.mode-infinite #timer-bar {
 }
 .side-ctrl-btn {
   position: relative;
-  width: min(100px, 14.2vh);
-  height: min(100px, 14.2vh);
+  width: 100px;
+  height: 100px;
   background: transparent;
   background-clip: padding-box;
   border-radius: 16px;
@@ -221,8 +221,8 @@ body.mode-infinite .side-ctrl-btn.ctrl-exit {
 }
 .floating-skill-btn {
   position: relative;
-  width: min(100px, 14.2vh);
-  height: min(100px, 14.2vh);
+  width: 100px;
+  height: 100px;
   background: rgba(12, 34, 25, 0.90);
   background-clip: padding-box;
   border: 2.5px solid #356e52;
@@ -432,7 +432,7 @@ body.mode-infinite #intro-desc { color: #a8e4e0; }
   border-radius: 18px;
   padding: 28px 38px;
   min-width: 480px;
-  max-width: 90vw;
+  max-width: 1152px;
   text-align: center;
   color: #fff;
   box-shadow: 0 12px 44px rgba(0,0,0,0.85);
