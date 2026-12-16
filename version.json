@@ -1,6 +1,6 @@
 {
-    "versionName":  "1.0.25",
-    "buildCode":  25,
+    "versionName":  "1.0.26",
+    "buildCode":  26,
     "minApkCode":  1,
     "note":  "优化与更新",
     "files":  {
@@ -97,8 +97,8 @@
                                         "size":  9070
                                     },
                   "index.html":  {
-                                     "sha256":  "a27a34421f8cbfeb9f42d7df7531e0b39463e15029af26fb98fdbdfc66334e4c",
-                                     "size":  16579
+                                     "sha256":  "634500b420f14e154a576083d136df6ae88f589b36a27716483664084e198fb8",
+                                     "size":  16601
                                  },
                   "js/bg.js":  {
                                    "sha256":  "15ccbba6407ba48dbbd28fec83fcf92fa6c4f66fef5215d5f6f52b7709bf7d22",
@@ -133,8 +133,8 @@
                                       "size":  21718
                                   },
                   "js/main.js":  {
-                                     "sha256":  "90d893abe689d0f07e178cd464982ba90a3a237d2ae7dbfc726632e552616617",
-                                     "size":  3709
+                                     "sha256":  "5e4a60bedde33055213db43662772f33f210c03687a9133f98dc39149174c9f8",
+                                     "size":  3710
                                  },
                   "js/render.js":  {
                                        "sha256":  "c59fea1ee82edeaa4aee32218f41923d659d30324fa353aff451e66d61a517d5",

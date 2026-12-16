@@ -75,7 +75,7 @@ try {
 // 2. 初始化标题主题（经典黄绿）并同步调试下拉框
 setTitleGameMode('classic', true);
 syncDebugSelectors();
-if (!ENABLE_DEBUG) document.getElementById('debug-panel').style.display = 'none';
+document.getElementById('debug-panel').style.display = ENABLE_DEBUG ? '' : 'none';
 
 // 3. 预加载 4 套方块图集与 17 个 WAV 音效
 preloadMasterTiles();
